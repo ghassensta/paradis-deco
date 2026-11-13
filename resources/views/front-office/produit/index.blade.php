@@ -329,10 +329,10 @@
                         <div class="flex items-start">
                             <i class="fas fa-truck text-yellow-600 mr-3 mt-1"></i>
                             <div>
-                                <h3 class="font-semibold mb-1">Livraison rapide</h3>
+                                <h3 class="font-semibold mb-1">Livraison et paiement</h3>
                                 <p class="text-sm text-gray-600">
-                                    Livraison en 24-48h à Tunis et 2-3 jours pour le reste du pays.
-                                    <a href="/a-propos" class="text-yellow-600 hover:underline">En savoir plus</a>
+                                    Livraison partout en Tunisie@if ((int) $config->delivery_estimate_days > 0), sous {{ (int) $config->delivery_estimate_days }} jour(s) environ@endif. Paiement à la livraison.
+                                    <a href="{{ route('faq') }}#livraison" class="text-yellow-600 hover:underline">En savoir plus</a>
                                 </p>
                             </div>
                         </div>
@@ -374,6 +374,8 @@
                 </div>
             </section>
         @endif
+
+        @include('front-office.partials.explore-links', ['heading' => 'Idées et collections à découvrir'])
 
         @include('front-office.partials.faq', [
             'faqs' => $productFaqs,
@@ -625,7 +627,7 @@
                     </svg>
                 </div>
                 <h3 class="text-xl font-bold text-black mb-2">Livraison Express</h3>
-                <p class="text-gray-600">Partout en Tunisie sous 48h</p>
+                <p class="text-gray-600">Partout en Tunisie</p>
             </div>
             <div>
                 <div class="mx-auto mb-4 w-12 h-12 bg-black/10 flex items-center justify-center rounded-full">

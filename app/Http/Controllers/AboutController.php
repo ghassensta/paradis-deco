@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Configuration;
 use Illuminate\Http\Request;
 use App\Models\Avis;
+use App\Support\SiteFaq;
 
 class AboutController extends Controller
 {
@@ -36,8 +37,9 @@ class AboutController extends Controller
 
     public function faq()
     {
-
-        return view('front-office.faq.index');
+        return view('front-office.faq.index', [
+            'groups' => SiteFaq::groups(app('site.configuration'), app('site.navigation')),
+        ]);
     }
 
     public function PolitiqueConfidentialite()

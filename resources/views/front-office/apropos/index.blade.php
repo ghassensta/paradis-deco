@@ -87,7 +87,7 @@
                         <i class="fas fa-truck text-primary text-2xl"></i>
                     </div>
                     <h3 class="text-xl font-bold mb-2">Livraison Rapide</h3>
-                    <p class="text-gray-600">Expédition sous 48h dans toute la région de Sousse et environs</p>
+                    <p class="text-gray-600">Livraison partout en Tunisie, paiement à la livraison</p>
                 </div>
                 <div class="text-center p-6">
                     <div class="w-16 h-16 bg-primary-light rounded-full flex items-center justify-center mx-auto mb-4">

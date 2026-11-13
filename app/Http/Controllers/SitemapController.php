@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Configuration;
 use App\Models\Inspiration;
 use App\Models\Product;
+use App\Support\SiteFaq;
 use Illuminate\Support\Str;
 
 class SitemapController extends Controller
@@ -97,6 +98,10 @@ class SitemapController extends Controller
             $link('FAQ', route('faq')),
             $link('À propos', route('about')),
             $link('Contact', route('contact')),
+            '',
+            '## Informations pratiques',
+            ...collect(SiteFaq::plain(SiteFaq::groups(app('site.configuration'), app('site.navigation'))))
+                ->map(fn ($item) => "- {$item['q']} {$item['a']}"),
             '',
             '## Catégories',
             ...$categories,

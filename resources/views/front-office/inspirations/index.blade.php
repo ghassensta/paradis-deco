@@ -131,6 +131,12 @@
                 </section>
             @endif
 
+            @include('front-office.partials.explore-links', [
+                'heading' => 'Passez de l\'inspiration à la décoration',
+                'linkInspirations' => collect(),
+                'linkProducts' => \App\Models\Product::active()->where('stock', '>', 0)->latest()->take(5)->get(['name', 'slug']),
+            ])
+
             <!-- Inspirations similaires -->
             @if ($relatedInspirations && $relatedInspirations->count() > 0)
                 <section class="mt-20">

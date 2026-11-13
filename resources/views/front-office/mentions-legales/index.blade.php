@@ -45,18 +45,18 @@
                         <h2 class="text-2xl font-bold mb-4 text-gray-900">1. Éditeur du Site</h2>
                         <p><strong>Paradis Déco SARL</strong>, société à responsabilité limitée au capital de 50 000 TND</p>
                         <ul class="list-disc pl-5 mt-2 space-y-1">
-                            <li><strong>Siège social :</strong> Rue Habib Thameur, M'saken 4070, Sousse, Tunisie</li>
+                            <li><strong>Siège social :</strong> {{ collect([$config->address, $config->city])->filter()->implode(', ') ?: 'Tunisie' }}</li>
                             <li><strong>Registre de commerce :</strong> B123456789</li>
                             <li><strong>Numéro fiscal :</strong> 12345678A</li>
-                            <li><strong>Téléphone :</strong> +216 73 000 000</li>
-                            <li><strong>Email :</strong> contact@paradisdeco.tn</li>
+                            <li><strong>Téléphone :</strong> {{ $config->support_phone }}</li>
+                            <li><strong>Email :</strong> {{ $config->support_email }}</li>
                             <li><strong>Directeur de publication :</strong> M. Ahmed Ben Salah</li>
                         </ul>
                     </div>
 
                     <div class="mb-12">
                         <h2 class="text-2xl font-bold mb-4 text-gray-900">2. Hébergement</h2>
-                        <p>Le site paradisdeco.tn est hébergé par :</p>
+                        <p>Le site {{ request()->getHost() }} est hébergé par :</p>
                         <ul class="list-disc pl-5 mt-2 space-y-1">
                             <li><strong>Nom :</strong> Tunisie Hébergement</li>
                             <li><strong>Adresse :</strong> Centre Urbain Nord, Tunis, Tunisie</li>
@@ -74,7 +74,7 @@
                     <div class="mb-12">
                         <h2 class="text-2xl font-bold mb-4 text-gray-900">4. Données Personnelles</h2>
                         <p>Conformément à la loi tunisienne n°2004-63 du 27 juillet 2004 relative à la protection des données personnelles, vous disposez des droits d'accès, de rectification et d'opposition sur vos données.</p>
-                        <p class="mt-2">Pour exercer ces droits ou pour toute question relative à la protection des données, vous pouvez contacter notre délégué à la protection des données à l'adresse : dpd@paradisdeco.tn</p>
+                        <p class="mt-2">Pour exercer ces droits ou pour toute question relative à la protection des données, vous pouvez contacter notre délégué à la protection des données à l'adresse : {{ $config->support_email }}</p>
                         <p class="mt-2">Consultez notre <a href="{{ route('politique-confidentialite') }}" class="text-primary-600 hover:underline">Politique de Confidentialité</a> pour plus d'informations.</p>
                     </div>
 

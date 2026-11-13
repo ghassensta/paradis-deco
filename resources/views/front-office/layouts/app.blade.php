@@ -34,11 +34,11 @@
     @php
         $siteName       = $config->site_name ?? 'Paradis Déco';
         $siteUrl        = config('app.url', url('/'));
-        $siteDesc       = $config->meta_description ?? 'Boutique déco en ligne en Tunisie : meubles, luminaires, tapis et accessoires artisanaux pour un intérieur moderne.';
+        $siteDesc       = $config->meta_description ?? 'Boutique de décoration en ligne en Tunisie : lampes, objets déco et accessoires pour la maison. Livraison partout en Tunisie, paiement à la livraison.';
         $defaultOgImage = asset('assets/img/cover-image-removebg-preview.png');
-        $supportEmail   = $config->support_email ?? 'contact@paradisdeco.tn';
-        $supportPhone   = $config->support_phone ?? '+216 73 000 000';
-        $addressText    = $config->address ?? "Rue Habib Thameur, M'saken 4070, Sousse, Tunisie";
+        $supportEmail   = $config->support_email;
+        $supportPhone   = $config->support_phone;
+        $addressText    = $config->address;
     @endphp
 
     @if(!empty($config->homepage_banner))
@@ -105,35 +105,28 @@
     $freeShippingJson  = json_encode($freeShippingLimit, JSON_NUMERIC_CHECK);
 @endphp
 
+{{-- Coordonnées issues de l'administration ; un champ vide est omis. --}}
 <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "{{ $siteName }}",
-  "url": "{{ $siteUrl }}",
-  "logo": "{{ $defaultOgImage }}",
-  "email": "{{ $supportEmail }}",
-  "telephone": "{{ $supportPhone }}"
-}
-</script>
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  "name": "{{ $siteName }}",
-  "image": "{{ $defaultOgImage }}",
-  "url": "{{ $siteUrl }}",
-  "telephone": "{{ $supportPhone }}",
-  "address": {
-    "@type": "PostalAddress",
-    "streetAddress": "{{ $addressText }}",
-    "addressLocality": "M'saken",
-    "addressRegion": "Sousse",
-    "postalCode": "4070",
-    "addressCountry": "TN"
-  }
-}
+{!! json_encode(array_filter([
+    '@context' => 'https://schema.org',
+    '@type' => 'Store',
+    'name' => $siteName,
+    'url' => $siteUrl,
+    'logo' => $defaultOgImage,
+    'image' => $defaultOgImage,
+    'email' => $supportEmail,
+    'telephone' => $supportPhone,
+    'currenciesAccepted' => 'TND',
+    'paymentAccepted' => 'Paiement à la livraison',
+    'areaServed' => ['@type' => 'Country', 'name' => 'Tunisie'],
+    'address' => $addressText ? array_filter([
+        '@type' => 'PostalAddress',
+        'streetAddress' => $addressText,
+        'addressLocality' => $config->city,
+        'addressCountry' => 'TN',
+    ]) : null,
+    'sameAs' => array_values(array_filter([$config->facebook_url, $config->instagram_url, $config->tiktok_url])) ?: null,
+]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
 </script>
 
 <!-- Google tag (gtag.js) -->

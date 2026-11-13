@@ -54,10 +54,10 @@
                 'name' => $siteName,
                 'url' => $home,
                 'logo' => $ogImage,
-                'sameAs' => [
-                    'https://www.facebook.com/paradisdeco.tn',
-                    'https://www.instagram.com/paradisdeco.tn',
-                ],
+                // Uniquement les comptes renseignés dans l'administration.
+                'sameAs' => array_values(array_filter([
+                    $config->facebook_url, $config->instagram_url, $config->tiktok_url,
+                ])),
             ],
             [
                 '@type' => 'WebSite',

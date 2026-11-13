@@ -226,8 +226,8 @@
                                 </h3>
                                 <address class="not-italic">
                                     <p class="mb-2">Mme. Amira Ben Salah</p>
-                                    <p class="mb-2">Email : <a href="mailto:dpd@paradisdeco.tn" class="text-primary hover:underline">dpd@paradisdeco.tn</a></p>
-                                    <p>Tél : +216 73 000 001 (ligne directe)</p>
+                                    <p class="mb-2">Email : <a href="mailto:{{ $config->support_email }}" class="text-primary hover:underline">{{ $config->support_email }}</a></p>
+                                    <p>Tél : {{ $config->support_phone }}</p>
                                 </address>
                             </div>
 
@@ -238,7 +238,7 @@
                                 </h3>
                                 <address class="not-italic">
                                     <p class="mb-2">Paradis Déco SARL</p>
-                                    <p class="mb-2">Rue Habib Thameur, M'saken 4070</p>
+                                    <p class="mb-2">{{ collect([$config->address, $config->city])->filter()->implode(', ') }}</p>
                                     <p class="mb-2">Sousse, Tunisie</p>
                                     <p>R.C. : B123456789</p>
                                 </address>
