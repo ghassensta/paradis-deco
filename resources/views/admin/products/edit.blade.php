@@ -102,7 +102,7 @@
                             @enderror
                         </div>
 
-                        @include('admin.partials.product-slug', ['product' => $product])
+                        @include('admin.partials.slug-field', ['prefix' => url('/article'), 'current' => $product->slug, 'source' => 'name', 'class' => 'mb-3 col-md-6'])
 
                         <div class="mb-3 col-md-6">
                             <label class="form-label fw-bold" for="category_ids">

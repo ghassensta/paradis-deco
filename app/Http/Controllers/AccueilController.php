@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Inspiration;
 use App\Models\Product;
-use App\Models\ProductSlugRedirect;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Avis;
@@ -131,7 +130,15 @@ class AccueilController extends Controller
     {
         $inspiration = Inspiration::where('slug', $slug)
             ->where('is_active', true)
-            ->firstOrFail();
+            ->first();
+
+        // Ancien slug : redirection permanente vers l'adresse actuelle.
+        if (! $inspiration) {
+            $current = Inspiration::findByOldSlug($slug);
+            abort_unless($current, 404);
+
+            return redirect()->route('preview-inspiration', $current->slug, 301);
+        }
 
         $relatedInspirations = Inspiration::where('is_active', true)
             ->where('id', '!=', $inspiration->id)
@@ -154,8 +161,8 @@ public function ProduitShow(Request $request, $slug)
 
     // Ancien slug : redirection permanente, paramètres (?variant=…) conservés.
     if (! $product) {
-        $current = ProductSlugRedirect::where('old_slug', $slug)->first()?->product;
-        abort_unless($current?->is_active, 404);
+        $current = Product::findByOldSlug($slug);
+        abort_unless($current, 404);
 
         $query = $request->getQueryString();
 

@@ -77,7 +77,7 @@
                             @enderror
                         </div>
 
-                        @include('admin.partials.product-slug')
+                        @include('admin.partials.slug-field', ['prefix' => url('/article'), 'source' => 'name', 'class' => 'mb-3 col-md-6'])
                         <div class="mb-3 col-md-6">
                             <label class="form-label fw-bold" for="category_ids">
                                 Catégories <span class="text-danger">*</span>

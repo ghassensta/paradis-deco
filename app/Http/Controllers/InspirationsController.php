@@ -34,8 +34,11 @@ class InspirationsController extends Controller
      */
     public function store(Request $request)
     {
+        $this->normalizeSlug($request);
+
         $request->validate([
             'title' => 'required|string|max:255',
+            'slug' => 'nullable|string|max:255|unique:inspirations,slug',
             'resume' => 'nullable|string|max:2000',
             'description' => 'nullable|string|max:60000',
             'meta_title' => 'nullable|string',
@@ -51,15 +54,8 @@ class InspirationsController extends Controller
         $data['description'] = RichText::toHtml($data['description'] ?? null) ?: null;
         $data['resume'] = RichText::toText($data['resume'] ?? null) ?: null;
 
-        // Générer le slug si non fourni
-        $data['slug'] = $data['slug'] ?? Str::slug($data['title']);
-
-        // Vérifier l'unicité du slug
-        $baseSlug = $data['slug'];
-        $counter = 1;
-        while (Inspiration::where('slug', $data['slug'])->exists()) {
-            $data['slug'] = $baseSlug . '-' . $counter++;
-        }
+        // Slug saisi (déjà normalisé et validé unique), sinon dérivé du titre.
+        $data['slug'] = ($data['slug'] ?? null) ?: Inspiration::uniqueSlug($data['title']);
 
         // Redimensionnement + conversion WebP + nom serveur : voir ImageStorage.
         if ($request->hasFile('image')) {
@@ -85,8 +81,11 @@ class InspirationsController extends Controller
      */
     public function update(Request $request, string $id)
     {
+        $this->normalizeSlug($request);
+
         $request->validate([
             'title' => 'required|string|max:255',
+            'slug' => 'nullable|string|max:255|unique:inspirations,slug,' . $id,
             'resume' => 'nullable|string|max:2000',
             'description' => 'nullable|string|max:60000',
             'meta_title' => 'nullable|string',
@@ -96,21 +95,18 @@ class InspirationsController extends Controller
         ]);
 
         $inspiration = Inspiration::where('id', $id)->firstOrFail();
-        $data = $request->only(['title', 'slug', 'resume', 'description', 'meta_title', 'meta_description', 'is_active']);
+        $data = $request->only(['title', 'resume', 'description', 'meta_title', 'meta_description', 'is_active']);
 
         // Le contenu de l'éditeur est nettoyé côté serveur : une requête HTTP
         // directe ne doit pas pouvoir injecter de script dans les pages.
         $data['description'] = RichText::toHtml($data['description'] ?? null) ?: null;
         $data['resume'] = RichText::toText($data['resume'] ?? null) ?: null;
 
-        // Générer le slug si non fourni
-        $data['slug'] = $data['slug'] ?? Str::slug($data['title']);
-
-        // Vérifier l'unicité du slug (sauf pour l'inspiration actuelle)
-        $baseSlug = $data['slug'];
-        $counter = 1;
-        while (Inspiration::where('slug', $data['slug'])->where('id', '!=', $id)->exists()) {
-            $data['slug'] = $baseSlug . '-' . $counter++;
+        // Le slug n'est plus recalculé depuis le titre : changer le titre
+        // cassait l'adresse publiée. Seul un changement explicite le modifie,
+        // et l'ancienne adresse redirige alors en 301.
+        if ($request->filled('slug')) {
+            $inspiration->changeSlug($request->input('slug'));
         }
 
         // L'ancienne image n'est supprimée qu'une fois la nouvelle écrite.
@@ -126,6 +122,14 @@ class InspirationsController extends Controller
         $inspiration->update($data);
 
         return redirect()->route('inspirations.index')->with('message', 'Inspiration updated successfully.');
+    }
+
+    /** « Salon Cosy d'Hiver » devient salon-cosy-dhiver avant la validation d'unicité. */
+    private function normalizeSlug(Request $request): void
+    {
+        if ($request->filled('slug')) {
+            $request->merge(['slug' => Str::slug($request->input('slug'))]);
+        }
     }
 
     /**

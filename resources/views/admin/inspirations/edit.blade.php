@@ -40,6 +40,8 @@
                                 <input type="text" class="form-control" id="title" name="title"
                                        value="{{ old('title', $inspiration->title) }}" required>
                             </div>
+
+                            @include('admin.partials.slug-field', ['prefix' => url('/inspiration'), 'current' => $inspiration->slug, 'source' => 'title'])
                             <div class="mb-3">
                                 <label for="resume" class="form-label">Résumé</label>
                                 <textarea class="form-control" id="resume" name="resume">{{ old('resume', $inspiration->resume) }}</textarea>

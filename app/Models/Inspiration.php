@@ -2,12 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSlugHistory;
 use App\Support\RichText;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 class Inspiration extends Model
 {
+    use HasSlugHistory;
+
     protected $table = 'inspirations';
 
     protected $fillable = [
@@ -64,33 +68,21 @@ class Inspiration extends Model
         return $query->where('is_active', true);
     }
 
-    /**
-     * Boot the model.
-     */
-    protected static function boot()
+    public function slugRedirects(): HasMany
     {
-        parent::boot();
+        return $this->hasMany(InspirationSlugRedirect::class);
+    }
 
-        // Automatically generate unique slug if not provided
-        static::creating(function ($inspiration) {
+    /**
+     * Le slug est généré une seule fois, à la création. Il n'est plus
+     * recalculé quand le titre change : seul un changement explicite le
+     * modifie (changeSlug), et l'ancienne adresse redirige alors en 301.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (Inspiration $inspiration) {
             if (empty($inspiration->slug)) {
-                $inspiration->slug = Str::slug($inspiration->title);
-                $baseSlug = $inspiration->slug;
-                $counter = 1;
-                while (static::where('slug', $inspiration->slug)->exists()) {
-                    $inspiration->slug = $baseSlug . '-' . $counter++;
-                }
-            }
-        });
-
-        static::updating(function ($inspiration) {
-            if ($inspiration->isDirty('title') && empty($inspiration->slug)) {
-                $inspiration->slug = Str::slug($inspiration->title);
-                $baseSlug = $inspiration->slug;
-                $counter = 1;
-                while (static::where('slug', $inspiration->slug)->where('id', '!=', $inspiration->id)->exists()) {
-                    $inspiration->slug = $baseSlug . '-' . $counter++;
-                }
+                $inspiration->slug = static::uniqueSlug((string) $inspiration->title);
             }
         });
     }
