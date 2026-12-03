@@ -11,8 +11,9 @@
         : $selectedCategory->url . '?page=' . $currentPage;
     $seoTitle = $selectedCategory->seo_title;
     $seoDescription = $selectedCategory->seo_description;
-    $ogImage = $selectedCategory->image
-        ? asset('storage/' . $selectedCategory->image)
+    $ogSource = $selectedCategory->image ?: $selectedCategory->parent?->image;
+    $ogImage = $ogSource
+        ? asset('storage/' . $ogSource)
         : asset('images/default-og.jpg');
 @endphp
 
@@ -20,14 +21,9 @@
 @section('title', $seoTitle)
 
 @section('meta')
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="{{ $isFirstPage ? 'index,follow' : 'noindex,follow' }},max-snippet:-1,max-image-preview:large">
-    <meta name="theme-color" content="#FDD835">
 
     @if ($selectedCategory->meta_keywords)
-        <meta name="keywords" content="{{ $selectedCategory->meta_keywords }}">
     @endif
 
     <link rel="canonical" href="{{ $canonical }}">
@@ -74,279 +70,232 @@
 @section('og_image', $ogImage)
 
 @section('content')
-    <!-- Hero Section -->
-    <section class="relative bg-gradient-to-b from-gray-50 to-white py-12 md:py-20">
-        <div class="container mx-auto px-4 sm:px-6 text-center">
-            <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-3 sm:mb-4 leading-tight">
-                {{ $selectedCategory->name ?? 'Notre Collection Exclusive' }}
-            </h1>
-            <p class="text-base sm:text-lg md:text-xl text-gray-600 max-w-2xl mx-auto mb-6 sm:mb-8">
-                {{ $selectedCategory->short_description ?: 'Découvrez des pièces uniques pour sublimer votre intérieur' }}
-            </p>
-            <div class="w-20 sm:w-24 h-1 bg-[#dfb54e] mx-auto rounded-full"></div>
+    @php
+        $parent = $selectedCategory->parent;
+        $deliveryDays = (int) ($config->delivery_estimate_days ?? 0);
+        $productCount = $products->total();
+    @endphp
+
+    {{-- ===================== EN-TÊTE DE COLLECTION =====================
+         Sans visuel : titre et description à gauche, informations pratiques
+         dans un encart à droite. --}}
+    <section class="border-b border-black/5 bg-cream">
+        <div class="container mx-auto px-5 sm:px-6">
+            {{-- Fil d'Ariane --}}
+            <nav class="pt-6 text-[12px]" aria-label="Fil d'Ariane">
+                <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 text-gray-500">
+                    @foreach ($breadcrumbs as $crumb)
+                        @unless ($loop->first)
+                            <li aria-hidden="true" class="text-gray-300">/</li>
+                        @endunless
+                        <li>
+                            @if ($loop->last)
+                                <span class="text-ink" aria-current="page">{{ $crumb['name'] }}</span>
+                            @else
+                                <a href="{{ $crumb['url'] }}" class="transition-colors hover:text-gold-dark">{{ $crumb['name'] }}</a>
+                            @endif
+                        </li>
+                    @endforeach
+                </ol>
+            </nav>
+
+            <div class="grid gap-8 py-10 md:py-12 lg:grid-cols-12 lg:items-end lg:gap-14">
+                <div class="lg:col-span-8">
+                    @if ($parent)
+                        <a href="{{ $parent->url }}" class="text-sm font-medium text-gold-dark hover:text-ink">{{ $parent->name }}</a>
+                    @endif
+                    <h1 class="mt-1 text-3xl font-bold leading-tight tracking-tight text-ink md:text-5xl">
+                        {{ $selectedCategory->name }}
+                    </h1>
+                    <span class="mt-5 block h-1 w-14 rounded-full bg-gold" aria-hidden="true"></span>
+                    <p class="mt-5 max-w-2xl text-[15px] leading-relaxed text-gray-600 md:text-base">
+                        {{ $selectedCategory->short_description ?: 'Découvrez nos produits ' . $selectedCategory->name . ', livrés partout en Tunisie.' }}
+                    </p>
+                </div>
+
+                <dl class="divide-y divide-black/5 rounded-xl border border-black/5 bg-white px-5 text-[14px] lg:col-span-4">
+                    <div class="flex items-baseline justify-between gap-4 py-3.5">
+                        <dt class="text-gray-500">Produits</dt>
+                        <dd class="text-lg font-bold text-ink">{{ $productCount }}</dd>
+                    </div>
+                    <div class="flex items-baseline justify-between gap-4 py-3.5">
+                        <dt class="text-gray-500">Livraison</dt>
+                        <dd class="text-right font-semibold text-ink">Partout en Tunisie{{ $deliveryDays > 0 ? ' · ' . $deliveryDays . ' j' : '' }}</dd>
+                    </div>
+                    <div class="flex items-baseline justify-between gap-4 py-3.5">
+                        <dt class="text-gray-500">Paiement</dt>
+                        <dd class="text-right font-semibold text-ink">À la livraison</dd>
+                    </div>
+                    @if ((float) ($freeShippingLimit ?? 0) > 0)
+                        <div class="flex items-baseline justify-between gap-4 py-3.5">
+                            <dt class="text-gray-500">Livraison offerte</dt>
+                            <dd class="text-right font-semibold text-gold-dark">Dès {{ $freeShippingLimit }} DT</dd>
+                        </div>
+                    @endif
+                </dl>
+            </div>
+
+            {{-- Sous-catégories (enfants) ou catégories sœurs : pastilles de navigation. --}}
+            @php
+                $chips = $subcategories->isNotEmpty() ? $subcategories : $siblings;
+                $chipsParent = $subcategories->isNotEmpty() ? $selectedCategory : $parent;
+            @endphp
+            @if ($chips->isNotEmpty())
+                <nav class="-mx-5 overflow-x-auto px-5 pb-6 sm:-mx-6 sm:px-6 [scrollbar-width:none]" aria-label="{{ $subcategories->isNotEmpty() ? 'Explorer ' . $selectedCategory->name : 'Aussi dans ' . ($parent->name ?? '') }}">
+                    <ul class="flex w-max gap-2">
+                        @if ($chipsParent)
+                            <li>
+                                <a href="{{ $chipsParent->url }}"
+                                   class="inline-block whitespace-nowrap rounded-lg border px-4 py-2 text-[13px] font-medium transition-colors {{ $chipsParent->id === $selectedCategory->id ? 'border-gold bg-gold text-white' : 'border-black/10 bg-white text-ink hover:border-gold hover:text-gold-dark' }}">
+                                    Tout voir
+                                </a>
+                            </li>
+                        @endif
+                        @foreach ($chips as $chip)
+                            <li>
+                                <a href="{{ $chip->url }}"
+                                   class="inline-block whitespace-nowrap rounded-lg border px-4 py-2 text-[13px] font-medium transition-colors {{ $chip->id === $selectedCategory->id ? 'border-gold bg-gold text-white' : 'border-black/10 bg-white text-ink hover:border-gold hover:text-gold-dark' }}">
+                                    {{ $chip->name }}
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </nav>
+            @endif
         </div>
     </section>
 
-    <!-- Main Content -->
-    <section class="py-8 sm:py-12 bg-white">
-        <div class="container mx-auto px-4 sm:px-6">
-            <!-- Breadcrumb -->
-            <div class="mb-6 sm:mb-8">
-                <nav class="flex" aria-label="Fil d'Ariane">
-                    <ol class="inline-flex flex-wrap items-center space-x-1 md:space-x-2">
-                        @foreach ($breadcrumbs as $crumb)
-                            @php $isLast = $loop->last; @endphp
-                            <li class="inline-flex items-center">
-                                @unless ($loop->first)
-                                    <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
-                                    </svg>
-                                @endunless
-                                @if ($isLast)
-                                    <span class="ml-1 text-xs sm:text-sm font-medium text-gray-900 md:ml-2" aria-current="page">{{ $crumb['name'] }}</span>
-                                @else
-                                    <a href="{{ $crumb['url'] }}" class="ml-1 text-xs sm:text-sm font-medium text-gray-600 hover:text-[#dfb54e] transition-colors md:ml-2">{{ $crumb['name'] }}</a>
-                                @endif
-                            </li>
-                        @endforeach
-                    </ol>
-                </nav>
-            </div>
-
-            {{-- Sous-catégories : maillage interne vers les landing pages enfants --}}
-            @if ($subcategories->isNotEmpty())
-                <section class="mb-8 sm:mb-10" aria-labelledby="sous-categories-titre">
-                    <h2 id="sous-categories-titre" class="text-lg sm:text-xl font-bold text-gray-900 mb-4">
-                        Explorer {{ $selectedCategory->name }}
-                    </h2>
-                    <ul class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-                        @foreach ($subcategories as $sub)
+    {{-- ===================== CATALOGUE ===================== --}}
+    <section class="py-10 md:py-14">
+        <div class="container mx-auto px-5 sm:px-6">
+            <div class="flex flex-col gap-10 lg:flex-row">
+                {{-- Barre latérale : univers --}}
+                <aside class="hidden w-60 shrink-0 lg:block">
+                    <div class="sticky top-28">
+                        <h2 class="mb-4 text-base font-semibold text-ink">Nos univers</h2>
+                        <ul class="space-y-0.5 border-l border-black/10">
                             <li>
-                                <a href="{{ $sub->url }}"
-                                   class="group flex items-center justify-between gap-2 h-full px-4 py-3 bg-white border border-gray-100 rounded-xl shadow-sm hover:border-[#dfb54e] hover:shadow-md transition">
-                                    <span class="text-sm font-medium text-gray-800 group-hover:text-[#dfb54e] transition-colors">{{ $sub->name }}</span>
-                                    <svg class="w-4 h-4 text-gray-300 group-hover:text-[#dfb54e] flex-shrink-0 transition-colors" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
-                                    </svg>
+                                <a href="{{ route('allproduits') }}"
+                                   class="-ml-px flex items-center justify-between border-l-2 border-transparent py-2 pl-4 text-[14px] text-gray-600 transition-colors hover:text-ink">
+                                    <span>Tous les produits</span>
+                                    <span class="text-[12px] text-gray-400">{{ $totalProducts ?? \App\Models\Product::active()->count() }}</span>
                                 </a>
                             </li>
-                        @endforeach
-                    </ul>
-                </section>
-            @endif
-
-            {{-- Sous-catégories sœurs : navigation latérale depuis une page enfant --}}
-            @if ($siblings->isNotEmpty())
-                <section class="mb-8 sm:mb-10" aria-labelledby="siblings-titre">
-                    <h2 id="siblings-titre" class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">
-                        Aussi dans {{ $selectedCategory->parent->name }}
-                    </h2>
-                    <ul class="flex flex-wrap gap-2">
-                        @foreach ($siblings as $sibling)
-                            <li>
-                                <a href="{{ $sibling->url }}"
-                                   class="inline-block px-3 py-1.5 text-sm text-gray-700 bg-gray-50 border border-gray-100 rounded-full hover:bg-white hover:border-[#dfb54e] hover:text-[#dfb54e] transition">
-                                    {{ $sibling->name }}
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
-                </section>
-            @endif
-
-            {{-- Mention affichée seulement si un seuil est réellement configuré :
-                 aucun montant n'est inventé. --}}
-            @if ((float) ($freeShippingLimit ?? 0) > 0)
-                <p class="text-green-600 mb-6 text-center">
-                    Livraison gratuite pour les commandes supérieures à {{ $freeShippingLimit }} DT
-                </p>
-            @endif
-
-            <div class="flex flex-col md:flex-row gap-6">
-                <!-- Sidebar Desktop -->
-                <aside class="hidden md:block w-full md:w-72 flex-shrink-0">
-                    <div class="bg-white p-4 sm:p-6 rounded-xl border border-gray-100 shadow-sm sticky top-4">
-                        <h2 class="text-xl font-bold text-gray-900 mb-6 pb-2 border-b border-gray-100">Filtres</h2>
-                        <div class="mb-6">
-                            <h3 class="font-bold text-gray-800 mb-3">Catégories</h3>
-                            <ul class="space-y-2">
+                            @foreach ($categories as $category)
+                                @php $active = $selectedCategory && ($selectedCategory->id === $category->id || $selectedCategory->parent_id === $category->id); @endphp
                                 <li>
-                                    <a href="{{ route('allproduits') }}"
-                                       class="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-gray-50 transition-colors {{ !$selectedCategory ? 'bg-gray-100 font-semibold' : '' }}">
-                                        <span class="text-gray-700">Tous les produits</span>
-                                        <span class="text-xs bg-gray-100 text-gray-500 px-2 py-1 rounded-full">{{ $totalProducts ?? \App\Models\Product::active()->count() }}</span>
+                                    <a href="{{ $category->url }}"
+                                       class="-ml-px flex items-center justify-between border-l-2 py-2 pl-4 text-[14px] transition-colors {{ $active ? 'border-gold font-medium text-ink' : 'border-transparent text-gray-600 hover:text-ink' }}"
+                                       @if ($active) aria-current="page" @endif>
+                                        <span>{{ $category->name }}</span>
+                                        <span class="text-[12px] text-gray-400">{{ $category->products_count }}</span>
                                     </a>
                                 </li>
-                                @foreach($categories as $category)
-                                    <li>
-                                        <a href="{{ $category->url }}"
-                                           class="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-gray-50 transition-colors {{ $selectedCategory && $selectedCategory->id === $category->id ? 'bg-gray-100 font-semibold' : '' }}">
-                                            <span class="text-gray-700">{{ $category->name }}</span>
-                                            <span class="text-xs bg-gray-100 text-gray-500 px-2 py-1 rounded-full">{{ $category->products_count }}</span>
-                                        </a>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </div>
+                            @endforeach
+                        </ul>
+
+                        @if ($config->whatsapp_number)
+                            <div class="mt-8 rounded-2xl bg-cream p-5">
+                                <p class="font-semibold text-xl leading-tight text-ink">Besoin d'un conseil ?</p>
+                                <p class="mt-2 text-[13px] leading-relaxed text-gray-600">Dimensions, couleurs, associations : on vous répond sur WhatsApp.</p>
+                                <a href="https://wa.me/{{ preg_replace('/\D/', '', $config->whatsapp_number) }}?text={{ rawurlencode('Bonjour, j\'ai une question sur la collection ' . $selectedCategory->name) }}"
+                                   target="_blank" rel="noopener noreferrer"
+                                   class="mt-4 inline-flex items-center gap-2 text-[13px] font-medium text-gold-dark hover:text-ink">
+                                    <i class="fab fa-whatsapp text-base" aria-hidden="true"></i> Écrire sur WhatsApp
+                                </a>
+                            </div>
+                        @endif
                     </div>
                 </aside>
 
-                <!-- Products Grid -->
-                <div class="flex-1">
-                    <div class="mb-4 sm:mb-6 flex justify-between items-center">
-                        <p class="text-sm sm:text-base text-gray-600">
-                            <span class="font-medium text-gray-900">{{ $products->total() }}</span> produits disponibles
-                            @if($selectedCategory)
-                                <span class="text-xs ml-1">dans « {{ $selectedCategory->name }} »</span>
-                            @endif
+                {{-- Grille produits --}}
+                <div class="min-w-0 flex-1">
+                    <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-black/5 pb-4">
+                        <p class="text-[14px] text-gray-600">
+                            <span class="font-semibold text-ink">{{ $products->total() }}</span>
+                            {{ $products->total() > 1 ? 'produits' : 'produit' }}
                         </p>
+
+                        {{-- Mobile : accès rapide aux autres univers --}}
+                        <label class="lg:hidden">
+                            <span class="sr-only">Changer d'univers</span>
+                            <select onchange="if (this.value) location.href = this.value"
+                                    class="rounded-full border border-black/10 bg-white py-2 pl-4 pr-9 text-[13px] text-ink focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold">
+                                <option value="{{ route('allproduits') }}">Tous les produits</option>
+                                @foreach ($categories as $category)
+                                    <option value="{{ $category->url }}" @selected($selectedCategory && ($selectedCategory->id === $category->id || $selectedCategory->parent_id === $category->id))>{{ $category->name }}</option>
+                                @endforeach
+                            </select>
+                        </label>
                     </div>
 
-                    <div class="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
-                        @forelse($products as $product)
-                            <article class="relative bg-white rounded-xl overflow-hidden group transition-all duration-300 hover:shadow-lg border border-gray-100 hover:border-gray-200">
-                                <div class="relative overflow-hidden aspect-square">
-                                    <a href="{{ route('preview-article', $product->slug) }}" class="block h-full">
-                                        <img src="{{ $product->cover_url }}"
-                                             alt="{{ $product->name }}"
-                                             class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                             loading="lazy" width="500" height="500" decoding="async"
-                                             sizes="(min-width: 1280px) 25vw,
-                                                    (min-width: 1024px) 33vw,
-                                                    (min-width: 640px) 50vw,
-                                                    100vw"/>
-                                    </a>
-                                    @if($product->created_at->diffInDays(now()) < 10)
-                                        <span class="absolute top-2 right-2 bg-[#228B22] text-white text-xs font-semibold px-2 py-1 rounded-full uppercase shadow-sm">Nouveau</span>
-                                    @endif
-                                    @if ($product->stock <= 5 && $product->stock > 0)
-                                        <span class="absolute top-2 left-2 bg-white text-red-500 text-xs font-semibold px-2 py-1 rounded-lg uppercase shadow-sm">Stock faible</span>
-                                    @elseif ($product->stock === 0)
-                                        <span class="absolute top-2 left-2 bg-white text-gray-700 font-semibold text-xs px-2 py-1 rounded-lg uppercase shadow-sm">Épuisé</span>
-                                    @endif
-                                </div>
-
-                                <div class="p-4">
-                                    <h3 class="text-base font-semibold text-gray-900 hover:text-[#dfb54e] transition-colors mb-1 line-clamp-2">
-                                        <a href="{{ route('preview-article', $product->slug) }}" class="after:absolute after:inset-0 after:content-['']">{{ $product->name }}</a>
-                                    </h3>
-                                    <p class="text-gray-600 text-xs sm:text-sm line-clamp-2 mb-2">
-                                        {{ Str::limit($product->short_description, 80) }}
-                                    </p>
-                                    @if (($product->approved_reviews_count ?? 0) > 0)
-                                        <p class="mb-2 flex items-center gap-1 text-xs text-gray-600">
-                                            <span aria-hidden="true" class="text-yellow-400">★</span>
-                                            <span class="font-medium">{{ number_format($product->approved_reviews_avg, 1, ',', ' ') }}</span>
-                                            <span class="text-gray-400">({{ $product->approved_reviews_count }} avis)</span>
-                                        </p>
-                                    @endif
-                                    <div class="flex justify-between items-center">
-                                        <p class="text-black font-bold text-lg">
-                                            @if ($product->has_variants)<span class="block text-xs font-normal text-gray-500">À partir de</span>@endif
-                                            {{ number_format($product->price, 2) }} DT
-                                        </p>
-                                        @if ($product->has_variants)
-                                            <a href="{{ route('preview-article', $product->slug) }}" aria-label="Choisir une option pour {{ $product->name }}"
-                                               class="relative z-10 flex items-center justify-center bg-[#dfb54e] hover:bg-[#cba640] text-white p-2 rounded-lg transition-all duration-300">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                                            </a>
-                                        @else
-                                        <button aria-label="Ajouter {{ $product->name }} au panier"
-                                                data-id="{{ $product->id }}"
-                                                data-name="{{ $product->name }}"
-                                                data-price="{{ $product->price }}"
-                                                data-image="{{ $product->cover_url }}"
-                                                data-stock="{{ $product->stock }}"
-                                                class="relative z-10 flex items-center justify-center gap-1 bg-[#dfb54e] hover:bg-[#cba640] text-white p-2 rounded-lg transition-all duration-300 {{ $product->stock == 0 ? 'opacity-50 cursor-not-allowed' : '' }}"
-                                                {{ $product->stock == 0 ? 'disabled' : '' }}
-                                                onclick="addToCart(this)">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
-                                            </svg>
-                                        </button>
-                                        @endif
-                                    </div>
-                                </div>
-                            </article>
-                        @empty
-                            <div class="col-span-full text-center py-12">
-                                <h3 class="text-xl font-medium text-gray-700 mb-2">Aucun produit trouvé</h3>
-                                <p class="text-gray-500 mb-6">
-                                    Aucun produit disponible dans « {{ $selectedCategory->name ?? 'cette catégorie' }} ».
-                                </p>
-                                <a href="{{ route('allproduits') }}"
-                                   class="inline-block px-6 py-2 bg-[#dfb54e] text-white rounded-lg hover:bg-[#cba640] transition font-medium">
-                                    Voir tous les produits
-                                </a>
-                            </div>
-                        @endforelse
-                    </div>
-
-                    @if($products->hasPages())
-                        <div class="mt-8 sm:mt-12 border-t border-gray-100 pt-8">
-                            {{ $products->links('vendor.pagination.tailwind') }}
+                    @if ($products->count() > 0)
+                        <div id="productGrid" class="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 md:grid-cols-3">
+                            @foreach ($products as $product)
+                                @include('front-office.partials.product-card', ['product' => $product, 'eager' => $loop->index < 2])
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="rounded-2xl bg-cream px-6 py-16 text-center">
+                            <p class="font-semibold text-2xl text-ink">Aucun produit pour le moment</p>
+                            <p class="mt-2 text-[15px] text-gray-600">
+                                La collection « {{ $selectedCategory->name ?? 'cette catégorie' }} » se prépare. Découvrez nos autres pièces.
+                            </p>
+                            <a href="{{ route('allproduits') }}" class="btn-primary mt-6">Voir tous les produits</a>
                         </div>
                     @endif
+
+                    @include('front-office.partials.load-more', ['paginator' => $products, 'target' => 'productGrid', 'label' => 'Charger plus de produits'])
                 </div>
             </div>
         </div>
-
-        {{-- Contenu éditorial après les produits : l'utilisateur vient d'abord
-             chercher des articles, le texte long sert la lecture approfondie. --}}
-        @if ($selectedCategory->hasDistinctLongDescription())
-            <div class="container mx-auto px-4 sm:px-6">
-                <section class="mt-12 bg-white rounded-xl shadow-sm overflow-hidden" aria-labelledby="description-categorie">
-                    <div class="p-6">
-                        <h2 id="description-categorie" class="text-xl md:text-2xl font-bold text-gray-900 mb-4">
-                            {{ $selectedCategory->name }} : bien choisir
-                        </h2>
-                        {{-- HTML déjà nettoyé par App\Support\RichText. --}}
-                        <div class="product-description max-w-none text-gray-700">
-                            {!! $selectedCategory->safe_description !!}
-                        </div>
-                    </div>
-                </section>
-            </div>
-        @endif
-
-        <div class="container mx-auto px-4 sm:px-6">
-            @include('front-office.partials.faq', [
-                'faqs' => $categoryFaqs,
-                'heading' => 'Questions fréquentes sur ' . $selectedCategory->name,
-                'uid' => 'faq-categorie',
-            ])
-        </div>
     </section>
+
+    {{-- Contenu éditorial après les produits : l'utilisateur vient d'abord
+         chercher des articles, le texte long sert la lecture approfondie. --}}
+    @if ($selectedCategory->hasDistinctLongDescription())
+        <section class="border-t border-black/5 bg-cream py-14 md:py-20" aria-labelledby="description-categorie">
+            <div class="container mx-auto max-w-3xl px-5 sm:px-6">
+                <h2 id="description-categorie" class="section-title">
+                    {{ $selectedCategory->name }}
+                </h2>
+                {{-- HTML déjà nettoyé par App\Support\RichText. --}}
+                <div class="product-description mt-8 max-w-none text-[15px] text-gray-700">
+                    {!! $selectedCategory->safe_description !!}
+                </div>
+            </div>
+        </section>
+    @endif
+
+    <div class="container mx-auto max-w-4xl px-5 pb-16 sm:px-6">
+        @include('front-office.partials.faq', [
+            'faqs' => $categoryFaqs,
+            'heading' => 'Questions fréquentes sur ' . $selectedCategory->name,
+            'uid' => 'faq-categorie',
+        ])
+    </div>
 @endsection
 
 @section('css')
 <style>
-    .product-description { line-height: 1.75; overflow-wrap: anywhere; }
+    .product-description { line-height: 1.8; overflow-wrap: anywhere; }
     .product-description > *:first-child { margin-top: 0; }
     .product-description p { margin: 0 0 1rem; }
-    .product-description h2 { font-size: 1.25rem; font-weight: 700; color: #1f2937; margin: 1.75rem 0 .75rem; }
-    .product-description h3 { font-size: 1.05rem; font-weight: 600; color: #374151; margin: 1.5rem 0 .5rem; }
+    .product-description h2 { font-size: 1.25rem; font-weight: 600; color: #1c1b19; margin: 2rem 0 .75rem; }
+    .product-description h3 { font-size: 1.05rem; font-weight: 600; color: #1c1b19; margin: 1.5rem 0 .5rem; }
     .product-description ul, .product-description ol { margin: 0 0 1rem; padding-left: 1.5rem; }
     .product-description ul { list-style: disc; }
     .product-description ol { list-style: decimal; }
     .product-description li { margin-bottom: .35rem; }
-    .product-description a { color: #b8860b; text-decoration: underline; }
-    .product-description strong { font-weight: 600; color: #111827; }
-</style>
-<style>
-    article { transition: all 0.3s ease; }
-    article:hover { transform: translateY(-3px); box-shadow: 0 4px 20px rgba(0,0,0,.08); }
-    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .pagination .page-item.active .page-link { background-color: #dfb54e !important; border-color: #dfb54e !important; color: #fff !important; }
-    .pagination .page-link { color: #dfb54e; border: 1px solid #e5e7eb; padding: .5rem .75rem; border-radius: .375rem; margin: 0 2px; }
-    .pagination .page-link:hover { background-color: #f3f4f6; border-color: #dfb54e; color: #dfb54e; }
+    .product-description li::marker { color: #dfb54e; }
+    .product-description a { color: #a8842f; text-decoration: underline; text-underline-offset: 2px; }
+    .product-description strong { font-weight: 600; color: #1c1b19; }
 </style>
 @endsection
 
 @section('js')
 @include('front-office.partials.faq-js')
 
-<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
 <script>
         // addToCart est défini une seule fois dans front-office/layouts/app.blade.php
         // (notification, ouverture du panier, compteur, évènement de tracking).

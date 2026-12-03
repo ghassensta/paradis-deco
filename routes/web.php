@@ -14,6 +14,8 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InspirationsController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PdfController;
+use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
@@ -31,16 +33,13 @@ Route::post('/order/submit', [CheckoutController::class, 'storeOrder'])
 Route::get('/toutes/produits', [AccueilController::class, 'AllProduits'])->name('allproduits');
 
 Route::get('/toutes/inspirations', [AccueilController::class, 'AllInspirations'])->name('allinspirations');
-Route::get('/cat', function () {
-    return view('products.cat');
-});
-Route::get('/show', function () {
-    return view('products.show');
-});
+// Anciennes pages de démonstration : redirection permanente vers les vraies
+// pages, pour ne plus exposer de contenu sans titre ni description.
+Route::permanentRedirect('/cat', '/toutes/produits');
+Route::permanentRedirect('/show', '/toutes/produits');
+Route::permanentRedirect('/inspiration', '/toutes/inspirations');
 
-Route::get('/inspiration', function () {
-    return view('products.inspiration');
-});
+Route::get('/plan-du-site', [AboutController::class, 'planDuSite'])->name('plan-du-site');
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
@@ -128,6 +127,14 @@ Route::prefix('admin/paradis-deco')->group(function () {
         Route::get('/commandes/{id}/pdf', [PdfController::class, 'generatePDF'])
             ->where('id', '[0-9]+')
             ->name('commandes.pdf');
+
+        // Analytique : sources de commande, campagnes, gouvernorats, heures.
+        Route::get('analytique', [AnalyticsController::class, 'index'])->name('analytique.index');
+
+        // Factures (sans TVA) : liste, émission depuis une commande, PDF.
+        Route::get('factures', [InvoiceController::class, 'index'])->name('factures.index');
+        Route::post('factures', [InvoiceController::class, 'store'])->name('factures.store');
+        Route::get('factures/{facture}/pdf', [InvoiceController::class, 'pdf'])->name('factures.pdf');
 
     });
 });

@@ -73,7 +73,7 @@ final class SiteFaq
                     ],
                     [
                         'q' => 'Dans quelle devise les prix sont-ils affichés ?',
-                        'a' => '<p>Tous les prix sont affichés en dinars tunisiens (DT), TVA incluse. Les frais de livraison s\'ajoutent au panier.</p>',
+                        'a' => '<p>Tous les prix sont affichés en dinars tunisiens (DT). Le prix affiché est le prix payé, sans frais cachés. Les frais de livraison s\'ajoutent au panier.</p>',
                     ],
                 ],
             ],

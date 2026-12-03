@@ -16,8 +16,11 @@ class AboutController extends Controller
         $config = Configuration::first();
 
         // Récupère 3 catégories actives
-        $categories = Category::where('is_active', true)
-            ->latest()
+        // Grandes catégories, dans l'ordre du back-office (les sous-catégories
+        // n'ont souvent pas de visuel et leur URL dépend du parent).
+        $categories = Category::active()
+            ->roots()
+            ->ordered()
             ->take(3)
             ->get();
 
@@ -39,6 +42,16 @@ class AboutController extends Controller
     {
         return view('front-office.faq.index', [
             'groups' => SiteFaq::groups(app('site.configuration'), app('site.navigation')),
+        ]);
+    }
+
+    /** Plan du site lisible (le sitemap.xml reste destiné aux moteurs). */
+    public function planDuSite()
+    {
+        return view('front-office.plan-du-site.index', [
+            'categories' => app('site.navigation'),
+            'products' => \App\Models\Product::active()->orderBy('name')->get(['name', 'slug']),
+            'inspirations' => \App\Models\Inspiration::active()->orderBy('title')->get(['title', 'slug']),
         ]);
     }
 

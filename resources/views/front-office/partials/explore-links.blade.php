@@ -16,22 +16,22 @@
     <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
         @if ($linkCategories->isNotEmpty())
             <div>
-                <h3 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">Nos collections</h3>
+                <h3 class="mb-3 text-sm font-semibold text-gray-500">Nos collections</h3>
                 <ul class="space-y-2">
                     @foreach ($linkCategories as $linkCategory)
-                        <li><a href="{{ $linkCategory->url }}" class="text-gray-800 hover:text-yellow-700 hover:underline">{{ $linkCategory->name }}</a></li>
+                        <li><a href="{{ $linkCategory->url }}" class="text-gray-800 hover:text-ink hover:underline">{{ $linkCategory->name }}</a></li>
                     @endforeach
-                    <li><a href="{{ route('allproduits') }}" class="font-medium text-yellow-700 hover:underline">Tous les produits</a></li>
+                    <li><a href="{{ route('allproduits') }}" class="font-medium text-gold-dark hover:underline">Tous les produits</a></li>
                 </ul>
             </div>
         @endif
 
         @if ($linkProducts->isNotEmpty())
             <div>
-                <h3 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">Produits à découvrir</h3>
+                <h3 class="mb-3 text-sm font-semibold text-gray-500">Produits à découvrir</h3>
                 <ul class="space-y-2">
                     @foreach ($linkProducts as $linkProduct)
-                        <li><a href="{{ route('preview-article', $linkProduct->slug) }}" class="text-gray-800 hover:text-yellow-700 hover:underline">{{ $linkProduct->name }}</a></li>
+                        <li><a href="{{ route('preview-article', $linkProduct->slug) }}" class="text-gray-800 hover:text-ink hover:underline">{{ $linkProduct->name }}</a></li>
                     @endforeach
                 </ul>
             </div>
@@ -39,23 +39,23 @@
 
         @if ($linkInspirations->isNotEmpty())
             <div>
-                <h3 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">Inspirations déco</h3>
+                <h3 class="mb-3 text-sm font-semibold text-gray-500">Inspirations déco</h3>
                 <ul class="space-y-2">
                     @foreach ($linkInspirations as $linkInspiration)
-                        <li><a href="{{ route('preview-inspiration', $linkInspiration->slug) }}" class="text-gray-800 hover:text-yellow-700 hover:underline">{{ $linkInspiration->title }}</a></li>
+                        <li><a href="{{ route('preview-inspiration', $linkInspiration->slug) }}" class="text-gray-800 hover:text-ink hover:underline">{{ $linkInspiration->title }}</a></li>
                     @endforeach
-                    <li><a href="{{ route('allinspirations') }}" class="font-medium text-yellow-700 hover:underline">Toutes les inspirations</a></li>
+                    <li><a href="{{ route('allinspirations') }}" class="font-medium text-gold-dark hover:underline">Toutes les inspirations</a></li>
                 </ul>
             </div>
         @endif
 
         <div>
-            <h3 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">Infos pratiques</h3>
+            <h3 class="mb-3 text-sm font-semibold text-gray-500">Infos pratiques</h3>
             <ul class="space-y-2">
-                <li><a href="{{ route('faq') }}#livraison" class="text-gray-800 hover:text-yellow-700 hover:underline">Livraison en Tunisie</a></li>
-                <li><a href="{{ route('faq') }}#paiement" class="text-gray-800 hover:text-yellow-700 hover:underline">Paiement à la livraison</a></li>
-                <li><a href="{{ route('about') }}" class="text-gray-800 hover:text-yellow-700 hover:underline">À propos de {{ $config->site_name ?: config('app.name') }}</a></li>
-                <li><a href="{{ route('contact') }}" class="text-gray-800 hover:text-yellow-700 hover:underline">Nous contacter</a></li>
+                <li><a href="{{ route('faq') }}#livraison" class="text-gray-800 hover:text-ink hover:underline">Livraison en Tunisie</a></li>
+                <li><a href="{{ route('faq') }}#paiement" class="text-gray-800 hover:text-ink hover:underline">Paiement à la livraison</a></li>
+                <li><a href="{{ route('about') }}" class="text-gray-800 hover:text-ink hover:underline">À propos de {{ $config->site_name ?: config('app.name') }}</a></li>
+                <li><a href="{{ route('contact') }}" class="text-gray-800 hover:text-ink hover:underline">Nous contacter</a></li>
             </ul>
         </div>
     </div>

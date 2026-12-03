@@ -2,58 +2,57 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Order;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
-use App\Models\Order;
-use Illuminate\Http\Request;
-use App\Models\Commande;
-use App\Models\Companie;
-use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Support\Facades\Auth;
-
+/**
+ * Bon de commande PDF (document interne de préparation, sans numéro de
+ * facture). La facture officielle se trouve dans Administration › Factures.
+ */
 class PdfController extends Controller
 {
-  public function generatePDF(int $id)
-{
-    try {
-        // Fetch the order with related data
-        $commande = Order::with([
-            'client:id,name,adresse,phone',
-            'statut:id,name',
-            'items.product:id,name',
-        ])->findOrFail($id);
+    public function generatePDF(int $id)
+    {
+        try {
+            $order = Order::with([
+                'client:id,name,adresse,phone,email',
+                'items.product:id,name',
+            ])->findOrFail($id);
+        } catch (ModelNotFoundException $e) {
+            abort(404);
+        }
 
-        // Prepare data for the PDF
-        $data = [
-            'numero_commande' => $commande->numero_commande,
-            'date' => $commande->created_at ? $commande->created_at->format('d/m/Y') : 'N/A',
-            'client' => $commande->client->name ?? 'N/A',
-            'adresse' => collect([$commande->address ?? $commande->client->adresse ?? null, $commande->city])->filter()->implode(', ') ?: 'N/A',
-            'statut' => $commande->statut->name ?? 'N/A',
-            'items' => $commande->items,
-            'subtotal_ht' => $commande->subtotal_ht ?? 0,
-            'shipping_cost' => $commande->shipping_cost ?? 0,
-            'tax_rate' => $commande->tax_rate ?? 19, // Use database tax rate
-            'tax_tva' => $commande->tax_tva ?? 0,
-            'total_ttc' => $commande->total_ttc ?? 0,
-            'phone' => $commande->client->phone ?? 'N/A',
-            'shipped_at' => $commande->shipped_at ? $commande->shipped_at->format('d/m/Y') : 'N/A',
-            'paid_at' => $commande->paid_at ? $commande->paid_at->format('d/m/Y') : 'N/A',
-            'currency' => 'DT', // Dynamic currency
-            'logo_path' => public_path('images/logo.png'), // Path to company logo
+        $lines = $order->items->map(fn ($item) => [
+            'name' => $item->product->name ?? 'Produit supprimé',
+            'variant' => $item->variant_label,
+            'quantity' => (int) $item->quantity,
+            'unit_price' => (float) $item->unit_price,
+            'total' => (float) $item->unit_price * (int) $item->quantity,
+        ])->all();
+
+        $subtotal = collect($lines)->sum('total');
+        $shipping = (float) $order->shipping_cost;
+
+        $doc = [
+            'type' => 'Bon de commande',
+            'number' => $order->numero_commande,
+            'date' => optional($order->created_at)->format('d/m/Y'),
+            'order_number' => null,
+            'customer' => [
+                'name' => $order->client->name ?? 'Client',
+                'phone' => $order->client->phone ?? null,
+                'email' => $order->client->email ?? null,
+                'address' => collect([$order->address ?? $order->client->adresse ?? null, $order->city])->filter()->implode(', '),
+            ],
+            'lines' => $lines,
+            'subtotal' => $subtotal,
+            'shipping' => $shipping,
+            'total' => $subtotal + $shipping,
+            'company' => InvoiceController::company(),
         ];
 
-        // Generate and stream the PDF
-        return Pdf::loadView('pdf.facture', ['data' => $data])
-            ->stream("facture_{$commande->numero_commande}.pdf");
-    } catch (ModelNotFoundException $e) {
-        // Commande inexistante : 404, pas une erreur serveur.
-        abort(404);
-    } catch (\Exception $e) {
-        // Log the error and return a user-friendly response
-        \Log::error('PDF generation failed: ' . $e->getMessage());
-        return response()->json(['error' => 'Failed to generate PDF'], 500);
+        return Pdf::loadView('pdf.facture', ['doc' => $doc])
+            ->stream("bon-de-commande-{$order->numero_commande}.pdf");
     }
-}
-
 }

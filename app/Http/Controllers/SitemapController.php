@@ -26,6 +26,7 @@ class SitemapController extends Controller
             ['about', 0.5],
             ['contact', 0.5],
             ['faq', 0.5],
+            ['plan-du-site', 0.3],
             ['mentions-legales', 0.3],
             ['politique-confidentialite', 0.3],
         ] as [$name, $priority]) {

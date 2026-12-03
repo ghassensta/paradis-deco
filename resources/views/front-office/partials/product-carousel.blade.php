@@ -9,15 +9,18 @@
         $eager = $eager ?? false;
     @endphp
 
-    <section class="py-14 md:py-20" aria-labelledby="{{ $uid }}-title">
+    <section class="py-16 md:py-24" aria-labelledby="{{ $uid }}-title">
         <div class="container mx-auto px-5 sm:px-6">
             <div class="mb-8 flex flex-wrap items-end justify-between gap-4 md:mb-10">
                 <div>
-                    <h2 id="{{ $uid }}-title" class="text-2xl font-semibold tracking-tight text-gray-900 md:text-3xl">
+                    @isset($eyebrow)
+                        <p class="eyebrow mb-3">{{ $eyebrow }}</p>
+                    @endisset
+                    <h2 id="{{ $uid }}-title" class="section-title">
                         {{ $title }}
                     </h2>
                     @isset($subtitle)
-                        <p class="mt-2 max-w-xl text-sm text-gray-500 md:text-base">{{ $subtitle }}</p>
+                        <p class="mt-3 max-w-xl text-[15px] text-gray-600">{{ $subtitle }}</p>
                     @endisset
                 </div>
 
@@ -49,7 +52,7 @@
             @isset($ctaUrl)
                 <div class="mt-8 text-center">
                     <a href="{{ $ctaUrl }}"
-                       class="inline-flex items-center gap-2 border-b border-gray-300 pb-1 text-sm font-medium text-gray-700 transition-colors hover:border-[#dfb54e] hover:text-[#dfb54e]">
+                       class="link-arrow">
                         {{ $ctaLabel ?? 'Voir tous les produits' }}
                         <span aria-hidden="true">&rarr;</span>
                     </a>

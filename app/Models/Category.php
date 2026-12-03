@@ -184,11 +184,11 @@ class Category extends Model
             return $this->meta_title;
         }
 
-        $site = config('app.name');
+        $site = Product::siteName();
 
         return $this->isRoot()
-            ? "{$this->name} | Décoration d'intérieur — {$site}"
-            : "{$this->name} — {$this->parent?->name} | {$site}";
+            ? "{$this->name} en Tunisie | {$site}"
+            : "{$this->name} – {$this->parent?->name} | {$site}";
     }
 
     public function getSeoDescriptionAttribute()

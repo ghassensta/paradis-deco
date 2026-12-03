@@ -32,8 +32,29 @@ class AccueilController extends Controller
 
         $this->attachCategoryVisuals($rootCategories);
 
+        // Vitrines par univers (à la manière d'un magazine) : chaque grande
+        // catégorie présente ses produits, sous-catégories comprises. Un univers
+        // sans produit n'est pas affiché.
+        $categoryShowcases = $rootCategories->map(function ($category) {
+            $ids = $category->activeChildren()->pluck('id')->push($category->id)->unique()->values();
+
+            $products = $this->productListQuery()
+                ->where(function ($q) use ($ids) {
+                    foreach ($ids as $id) {
+                        $q->orWhereJsonContains('category_ids', $id)
+                          ->orWhereJsonContains('category_ids', (string) $id);
+                    }
+                })
+                ->latest()
+                ->take(8)
+                ->get();
+
+            return ['category' => $category, 'products' => $products];
+        })->filter(fn ($s) => $s['products']->isNotEmpty())->values();
+
         return view('front-office.acceuil.index', [
             'latestProducts' => $latestProducts,
+            'categoryShowcases' => $categoryShowcases,
             'rootCategories' => $rootCategories,
             // Conservé : d'autres parties de la vue s'appuient encore dessus.
             'latestCategories' => $rootCategories->take(4),

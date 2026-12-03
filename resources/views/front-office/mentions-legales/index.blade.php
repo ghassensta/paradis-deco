@@ -1,93 +1,81 @@
 @extends('front-office.layouts.app')
 
-@section('description', 'Mentions légales de Paradis Déco Tunisie : informations sur l\'éditeur, hébergement, protection des données et conditions d\'utilisation du site.')
-@section('title', 'Mentions Légales - Paradis Déco Tunisie | Informations Légales')
+@section('description', 'Mentions légales de Paradis Déco : éditeur du site, coordonnées, hébergement, propriété intellectuelle et données personnelles.')
+@section('title', 'Mentions légales | Paradis Déco')
 
 @section('meta')
-    <meta name="keywords" content="mentions légales Tunisie, informations légales boutique en ligne, éditeur site e-commerce Tunisie, hébergement site web Tunisie">
     <link rel="canonical" href="{{ url()->current() }}">
 
     @endsection
 
 @section('content')
-    <!-- Hero Section -->
-    <section class="relative bg-gray-800 text-white py-16 md:py-24">
-        <div class="container mx-auto px-4 relative z-10">
-            <div class="max-w-3xl mx-auto text-center">
-                <nav class="flex justify-center mb-6" aria-label="Fil d'Ariane">
-                    <ol class="inline-flex items-center space-x-1 md:space-x-3">
-                        <li class="inline-flex items-center">
-                            <a href="/" class="inline-flex items-center text-sm font-medium text-gray-300 hover:text-white">
-                                Accueil
-                            </a>
-                        </li>
-                        <li aria-current="page">
-                            <div class="flex items-center">
-                                <svg class="w-3 h-3 mx-1 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path></svg>
-                                <span class="ml-1 text-sm font-medium text-white md:ml-2">Mentions Légales</span>
-                            </div>
-                        </li>
-                    </ol>
-                </nav>
+    @php
+        $siteName = $config->site_name ?: 'Paradis Déco';
+        $adresse = collect([$config->address, $config->city])->filter()->implode(', ');
+    @endphp
 
-                <h1 class="text-3xl md:text-4xl font-bold mb-4">Mentions Légales</h1>
-                <p class="text-xl text-gray-300">Informations légales de Paradis Déco</p>
-            </div>
-        </div>
-    </section>
+    @include('front-office.partials.page-header', [
+        'title' => 'Mentions légales',
+        'intro' => 'Informations légales relatives au site ' . request()->getHost() . '.',
+        'crumbs' => [['name' => 'Mentions légales', 'url' => route('mentions-legales')]],
+    ])
 
-    <!-- Contenu -->
-    <section class="py-12 bg-white">
-        <div class="container mx-auto px-4">
-            <div class="max-w-4xl mx-auto">
-                <div class="prose prose-lg max-w-none">
-                    <div class="mb-12">
-                        <h2 class="text-2xl font-bold mb-4 text-gray-900">1. Éditeur du Site</h2>
-                        <p><strong>Paradis Déco SARL</strong>, société à responsabilité limitée au capital de 50 000 TND</p>
-                        <ul class="list-disc pl-5 mt-2 space-y-1">
-                            <li><strong>Siège social :</strong> {{ collect([$config->address, $config->city])->filter()->implode(', ') ?: 'Tunisie' }}</li>
-                            <li><strong>Registre de commerce :</strong> B123456789</li>
-                            <li><strong>Numéro fiscal :</strong> 12345678A</li>
-                            <li><strong>Téléphone :</strong> {{ $config->support_phone }}</li>
-                            <li><strong>Email :</strong> {{ $config->support_email }}</li>
-                            <li><strong>Directeur de publication :</strong> M. Ahmed Ben Salah</li>
-                        </ul>
-                    </div>
-
-                    <div class="mb-12">
-                        <h2 class="text-2xl font-bold mb-4 text-gray-900">2. Hébergement</h2>
-                        <p>Le site {{ request()->getHost() }} est hébergé par :</p>
-                        <ul class="list-disc pl-5 mt-2 space-y-1">
-                            <li><strong>Nom :</strong> Tunisie Hébergement</li>
-                            <li><strong>Adresse :</strong> Centre Urbain Nord, Tunis, Tunisie</li>
-                            <li><strong>Téléphone :</strong> +216 70 000 000</li>
-                            <li><strong>Site web :</strong> www.tunisie-hebergement.tn</li>
-                        </ul>
-                    </div>
-
-                    <div class="mb-12">
-                        <h2 class="text-2xl font-bold mb-4 text-gray-900">3. Propriété Intellectuelle</h2>
-                        <p>Tous les éléments du site (textes, images, vidéos, logos, etc.) sont la propriété exclusive de Paradis Déco ou de ses partenaires et sont protégés par les lois tunisiennes et internationales sur la propriété intellectuelle.</p>
-                        <p class="mt-2">Toute reproduction, modification ou exploitation commerciale sans autorisation écrite préalable est strictement interdite.</p>
-                    </div>
-
-                    <div class="mb-12">
-                        <h2 class="text-2xl font-bold mb-4 text-gray-900">4. Données Personnelles</h2>
-                        <p>Conformément à la loi tunisienne n°2004-63 du 27 juillet 2004 relative à la protection des données personnelles, vous disposez des droits d'accès, de rectification et d'opposition sur vos données.</p>
-                        <p class="mt-2">Pour exercer ces droits ou pour toute question relative à la protection des données, vous pouvez contacter notre délégué à la protection des données à l'adresse : {{ $config->support_email }}</p>
-                        <p class="mt-2">Consultez notre <a href="{{ route('politique-confidentialite') }}" class="text-primary-600 hover:underline">Politique de Confidentialité</a> pour plus d'informations.</p>
-                    </div>
-
-                    <div>
-                        <h2 class="text-2xl font-bold mb-4 text-gray-900">5. Cookies</h2>
-                        <p>Ce site utilise des cookies pour améliorer l'expérience utilisateur. Vous pouvez configurer votre navigateur pour refuser les cookies, mais certaines fonctionnalités du site pourraient ne plus fonctionner correctement.</p>
-                    </div>
+    <section class="py-12 md:py-16">
+        <div class="container mx-auto max-w-3xl px-5 sm:px-6">
+            <div class="legal-content space-y-10 text-[15px] leading-relaxed text-gray-700">
+                <div>
+                    <h2>1. Éditeur du site</h2>
+                    <p>Le site {{ request()->getHost() }} est édité par <strong>{{ $siteName }}</strong>.</p>
+                    {{-- À COMPLÉTER avec les informations réelles de l'entreprise :
+                         forme juridique, registre de commerce (RNE), matricule fiscal,
+                         responsable de la publication. Aucune valeur fictive n'est affichée. --}}
+                    <ul>
+                        @if ($adresse)
+                            <li><strong>Adresse :</strong> {{ $adresse }}, Tunisie</li>
+                        @endif
+                        @if ($config->support_phone)
+                            <li><strong>Téléphone :</strong> <a href="tel:{{ preg_replace('/[^0-9+]/', '', $config->support_phone) }}">{{ $config->support_phone }}</a></li>
+                        @endif
+                        @if ($config->support_email)
+                            <li><strong>E-mail :</strong> <a href="mailto:{{ $config->support_email }}">{{ $config->support_email }}</a></li>
+                        @endif
+                    </ul>
                 </div>
 
-                <div class="mt-12 border-t border-gray-200 pt-8 text-center">
-                    <p class="text-gray-500">Dernière mise à jour : {{ date('d/m/Y', strtotime($lastUpdated ?? '2024-01-01')) }}</p>
+                <div>
+                    <h2>2. Hébergement</h2>
+                    {{-- À COMPLÉTER : nom, adresse et site web de l'hébergeur réel. --}}
+                    <p>Le site est hébergé par un prestataire professionnel. Ses coordonnées peuvent être obtenues sur simple demande à l'adresse indiquée ci-dessus.</p>
+                </div>
+
+                <div>
+                    <h2>3. Propriété intellectuelle</h2>
+                    <p>Les textes, photos, logos et autres éléments du site sont la propriété de {{ $siteName }} ou de ses partenaires. Toute reproduction ou réutilisation sans autorisation écrite préalable est interdite.</p>
+                </div>
+
+                <div>
+                    <h2>4. Données personnelles</h2>
+                    <p>Conformément à la loi organique n° 2004-63 du 27 juillet 2004 relative à la protection des données personnelles, vous disposez d'un droit d'accès, de rectification et d'opposition sur les données vous concernant.</p>
+                    <p>Pour exercer ces droits, contactez-nous{{ $config->support_email ? ' à ' . $config->support_email : '' }} ou via la <a href="{{ route('contact') }}">page contact</a>. Plus de détails dans notre <a href="{{ route('politique-confidentialite') }}">politique de confidentialité</a>.</p>
+                </div>
+
+                <div>
+                    <h2>5. Cookies</h2>
+                    <p>Le site utilise des cookies nécessaires à son fonctionnement (panier, sécurité) et, si activés, des outils de mesure d'audience. Vous pouvez les refuser dans les réglages de votre navigateur.</p>
                 </div>
             </div>
         </div>
     </section>
+@endsection
+
+@section('css')
+    <style>
+        .legal-content h2 { font-size: 1.25rem; font-weight: 600; color: #1c1b19; margin-bottom: .75rem; }
+        .legal-content p + p { margin-top: .75rem; }
+        .legal-content ul { list-style: disc; padding-left: 1.25rem; margin-top: .5rem; }
+        .legal-content li { margin-bottom: .35rem; }
+        .legal-content li::marker { color: #dfb54e; }
+        .legal-content a { color: #a8842f; text-decoration: underline; text-underline-offset: 2px; }
+        .legal-content a:hover { color: #1c1b19; }
+    </style>
 @endsection

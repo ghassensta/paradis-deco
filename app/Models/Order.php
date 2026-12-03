@@ -16,6 +16,12 @@ class Order extends Model
         'checkout_key',
         'address',
         'city',
+        'source',
+        'utm_source',
+        'utm_medium',
+        'utm_campaign',
+        'referrer',
+        'landing_page',
         'client_id',
         'statut_id',
         'subtotal_ht',
@@ -68,6 +74,12 @@ class Order extends Model
         return $this->belongsTo(Statut::class, 'statut_id');
     }
 
+    /** Facture émise pour cette commande (au plus une). */
+    public function invoice()
+    {
+        return $this->hasOne(Invoice::class);
+    }
+
     /**
      * Les articles rattachés à cette commande
      */
@@ -105,13 +117,13 @@ class Order extends Model
      */
     public function calculateTotals()
     {
-        $subtotal_ht = $this->items()->sum('subtotal');
-        $tax_tva = $subtotal_ht * ($this->tax_rate / 100);
-        $total_ttc = $subtotal_ht + $this->shipping_cost + $tax_tva;
+        // Aucune TVA : total = produits + livraison.
+        $subtotal = $this->items()->sum('subtotal');
 
-        $this->subtotal_ht = $subtotal_ht;
-        $this->tax_tva = $tax_tva;
-        $this->total_ttc = $total_ttc;
+        $this->subtotal_ht = $subtotal;
+        $this->tax_rate = 0;
+        $this->tax_tva = 0;
+        $this->total_ttc = $subtotal + $this->shipping_cost;
 
         // Mise à jour silencieuse pour éviter les boucles infinies
         $this->saveQuietly();

@@ -36,7 +36,7 @@
     <!-- Total et frais -->
     <div style="background: white; padding: 20px 25px; margin: 5px 0; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
         <div style="display: flex; justify-content: space-between; margin: 5px 0;">
-            <span>Sous-total HT:</span>
+            <span>Sous-total :</span>
             <span>{{ number_format($order->subtotal_ht, 2, ',', ' ') }} TND</span>
         </div>
         <div style="display: flex; justify-content: space-between; margin: 5px 0;">
@@ -44,7 +44,7 @@
             <span>{{ number_format($order->shipping_cost, 2, ',', ' ') }} TND</span>
         </div>
         <div style="display: flex; justify-content: space-between; margin: 15px 0 5px; font-weight: bold; font-size: 17px; color: #2a4365;">
-            <span>Total TTC:</span>
+            <span>Total :</span>
             <span>{{ number_format($order->subtotal_ht + $order->shipping_cost, 2, ',', ' ') }} TND</span>
         </div>
     </div>

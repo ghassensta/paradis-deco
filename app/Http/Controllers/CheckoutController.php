@@ -104,7 +104,7 @@ class CheckoutController extends Controller
 
             /* 2.2 Montants panier */
             $subTotal = collect($cart)
-                ->sum(fn($item) => $item['price'] * $item['quantity']);   // HT
+                ->sum(fn($item) => $item['price'] * $item['quantity']);
 
             /* 2.3 Config boutique */
             $config = Configuration::first();            // ou config('shop.…')
@@ -117,13 +117,9 @@ class CheckoutController extends Controller
                 ? 0
                 : $shippingCostFixed;
 
-            /* 2.5 TVA (19 %) sur HT + port */
-            $taxRate = 0.19;
-            $taxBase = $subTotal + $shippingCost;
-            $taxAmount = round($taxBase * $taxRate, 2);
-
-            /* 2.6 Total TTC */
-            $grandTotal = round($taxBase + $taxAmount, 2);
+            /* 2.5 Total — aucune TVA : le client paie exactement le montant
+               affiché (produits + livraison). Les colonnes tax_* restent à 0. */
+            $grandTotal = round($subTotal + $shippingCost, 2);
 
             /* 2.7 Création de la commande */
             $order = Order::create([
@@ -135,11 +131,13 @@ class CheckoutController extends Controller
                 'statut_id' => 4,            // « en cours »
                 'subtotal_ht' => $subTotal,
                 'shipping_cost' => $shippingCost,
-                'tax_rate' => $taxRate,     // pour mémoire
-                'tax_tva' => $taxAmount,
+                'tax_rate' => 0,
+                'tax_tva' => 0,
                 'total_ttc' => $grandTotal,
                 'shipped_at' => null,
                 'paid_at' => null,
+                // Origine de la visite (Facebook, Instagram, Google…), capturée à l'arrivée.
+                ...\App\Support\TrafficSource::forOrder($request),
             ]);
 
             /* 2.8 Articles */

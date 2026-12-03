@@ -11,6 +11,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Origine des visiteurs (Facebook, Instagram, Google…) pour l'attribuer aux commandes.
+        $middleware->web(append: [\App\Http\Middleware\CaptureTrafficSource::class]);
+
         $middleware->alias([
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
