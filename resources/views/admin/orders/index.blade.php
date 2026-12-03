@@ -40,7 +40,7 @@
                                 <th>Date</th>
                                 <th>Client</th>
                                 <th class="text-center">Articles</th>
-                                <th>Total TTC</th>
+                                <th>Total</th>
                                 <th>Statut</th>
                                 <th class="text-center">Actions</th>
                             </tr>
@@ -447,11 +447,12 @@ $(function() {
                             <button class="btn btn-info action-btn-mobile edit-status" data-id="${order.id}">
                                 <i class="ti ti-edit"></i>
                             </button>
-                            <a href="{{ route('commandes.pdf', ':id') }}".replace(':id',${order.id})
+                            <a href="${ORDER_PDF_URL.replace('__ID__', order.id)}"
                                target="_blank"
-                               class="btn btn-success action-btn-mobile">
+                               class="btn btn-success action-btn-mobile" title="Bon de commande (PDF)">
                                 <i class="ti ti-file-download"></i>
                             </a>
+                            ${invoiceButton(order, 'btn btn-warning action-btn-mobile')}
                             <button class="btn btn-danger action-btn-mobile delete-order" data-id="${order.id}">
                                 <i class="ti ti-trash"></i>
                             </button>
@@ -570,6 +571,13 @@ $(function() {
                     </div>
                 </div>
 
+                <!-- Source -->
+                <div class="mb-3 d-flex align-items-center gap-2">
+                    <span class="fw-bold"><i class="ti ti-target-arrow me-1"></i>Source :</span>
+                    <span class="badge" style="background:${order.source_color}">${order.source_label}</span>
+                    ${order.utm_campaign ? `<span class="text-muted small">Campagne : ${order.utm_campaign}</span>` : ''}
+                </div>
+
                 <!-- Produits -->
                 <div class="mb-3">
                     <h6 class="fw-bold mb-3"><i class="ti ti-package me-2"></i>Produits (${order.items_count})</h6>
@@ -580,7 +588,7 @@ $(function() {
                 <div class="summary-section">
                     <h6 class="fw-bold mb-3"><i class="ti ti-calculator me-2"></i>Récapitulatif</h6>
                     <div class="summary-line">
-                        <span>Sous-total HT</span>
+                        <span>Sous-total</span>
                         <strong>${parseFloat(order.subtotal_ht).toLocaleString('fr-TN', {minimumFractionDigits: 3})} DT</strong>
                     </div>
                     <div class="summary-line">
@@ -588,7 +596,7 @@ $(function() {
                         <strong>${parseFloat(order.shipping_cost).toLocaleString('fr-TN', {minimumFractionDigits: 3})} DT</strong>
                     </div>
                     <div class="summary-line">
-                        <span class="fw-bold">Total TTC</span>
+                        <span class="fw-bold">Total</span>
                         <strong class="text-success fs-5">${parseFloat(order.total_ttc).toLocaleString('fr-TN', {minimumFractionDigits: 3})} DT</strong>
                     </div>
                 </div>
@@ -629,12 +637,13 @@ $(function() {
                         title="Modifier">
                     <i class="ti ti-edit"></i>
                 </button>
-                <a href="{{ route('commandes.pdf', ':id') }}".replace(':id', full.id)
+                <a href="${ORDER_PDF_URL.replace('__ID__', full.id)}"
                    target="_blank"
                    class="btn btn-sm btn-icon btn-success"
-                   title="PDF">
+                   title="Bon de commande (PDF)">
                     <i class="ti ti-file-download"></i>
                 </a>
+                ${invoiceButton(full, 'btn btn-sm btn-icon btn-warning')}
                 <button class="btn btn-sm btn-icon btn-danger delete-order"
                         data-id="${full.id}"
                         title="Supprimer">
@@ -642,6 +651,32 @@ $(function() {
                 </button>
             </div>
         `;
+    }
+
+    /* Facture : ouvre la facture existante, ou l'émet (commande non annulée). */
+    const ORDER_PDF_URL = @json(route('commandes.pdf', ['id' => '__ID__']));
+    const INVOICE_PDF_URL = @json(route('factures.pdf', ['facture' => '__ID__']));
+    const INVOICE_STORE_URL = @json(route('factures.store'));
+    const CSRF_TOKEN = @json(csrf_token());
+
+    function invoiceButton(order, classes) {
+        if (order.invoice_id) {
+            return `<a href="${INVOICE_PDF_URL.replace('__ID__', order.invoice_id)}" target="_blank"
+                       class="${classes}" title="Facture ${order.invoice_number}">
+                        <i class="ti ti-file-invoice"></i>
+                    </a>`;
+        }
+        if (order.cancelled) {
+            return '';
+        }
+        return `<form method="POST" action="${INVOICE_STORE_URL}" class="d-inline"
+                      onsubmit="return confirm('Émettre la facture de la commande ${order.numero_commande} ?')">
+                    <input type="hidden" name="_token" value="${CSRF_TOKEN}">
+                    <input type="hidden" name="order_id" value="${order.id}">
+                    <button type="submit" class="${classes}" title="Émettre la facture">
+                        <i class="ti ti-file-plus"></i>
+                    </button>
+                </form>`;
     }
 
     function debounce(func, wait) {

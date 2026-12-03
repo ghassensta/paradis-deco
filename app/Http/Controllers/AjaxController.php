@@ -45,10 +45,13 @@ public function getCommandes(Request $request)
         'orders.statut_id',
         'orders.total_ttc',
         'orders.subtotal_ht',
-        'orders.shipping_cost'
+        'orders.shipping_cost',
+        'orders.source',
+        'orders.utm_campaign'
     ])
     ->with([
         'statut:id,name',
+        'invoice:id,order_id,number',
         'client:id,name,adresse,phone',
         'items' => function ($query) {
             $query->select('order_items.id', 'order_items.order_id', 'order_items.product_id', 'order_items.variant_label', 'order_items.quantity', 'order_items.unit_price', 'order_items.subtotal')
@@ -100,6 +103,12 @@ public function getCommandes(Request $request)
             'subtotal_ht' => number_format($row->subtotal_ht ?? 0, 3, '.', ''),
             'shipping_cost' => number_format($row->shipping_cost ?? 0, 3, '.', ''),
             'items_count' => $row->items->count(),
+            'source_label' => $row->source ? \App\Support\TrafficSource::label($row->source) : 'Non suivie',
+            'source_color' => \App\Support\TrafficSource::color($row->source),
+            'utm_campaign' => $row->utm_campaign ? e($row->utm_campaign) : null,
+            'invoice_id' => optional($row->invoice)->id,
+            'invoice_number' => optional($row->invoice)->number,
+            'cancelled' => str_contains(mb_strtolower((string) optional($row->statut)->name), 'annul'),
             'items' => $row->items->map(function($item) {
                 $images = [];
                 if ($item->product) {

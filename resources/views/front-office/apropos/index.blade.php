@@ -1,11 +1,9 @@
 @extends('front-office.layouts.app')
 
-@section('description', 'Paradis Déco, boutique en ligne de décoration d\'intérieur à M\'saken, Sousse. Découvrez notre sélection de meubles, luminaires et articles déco pour embellir votre maison en Tunisie.')
-@section('title', 'Paradis Déco - À propos de Paradis Déco - Boutique Déco Tunisie | Décoration Intérieur Tunisie')
+@section('description', 'Paradis Déco, boutique de décoration d\'intérieur basée à M\'saken (Sousse) : meubles, luminaires et accessoires livrés partout en Tunisie.')
+@section('title', 'À propos | Paradis Déco, boutique déco à M\'saken, Sousse')
 
 @section('meta')
-    <meta name="keywords" content="décoration intérieur Tunisie, meubles tunisiens, tapis, boutique déco en ligne, artisanat tunisien, décoration moderne Tunis, accessoires déco pas chers Tunisie, boutique en ligne Tunisie, vente décoration en ligne, luminaires Tunisie, accessoires maison Tunisie">
-    <meta name="author" content="Paradis Déco">
     <link rel="canonical" href="{{ url()->current() }}">
     <link rel="alternate" href="{{ url()->current() }}" hreflang="fr-tn">
     <link rel="alternate" href="{{ url()->current() }}" hreflang="x-default">
@@ -13,17 +11,11 @@
 @endsection
 
 @section('content')
-    <section class="relative py-20 bg-gray-900 text-white overflow-hidden">
-        <div class="container mx-auto px-6 relative z-10">
-            <div class="text-center max-w-3xl mx-auto">
-                <h1 class="text-4xl md:text-5xl font-bold mb-6">Paradis Déco : Votre Boutique Déco en Ligne</h1>
-                <p class="text-xl text-gray-300 mb-8">Spécialistes en décoration intérieure à M'saken, Sousse - Meubles, luminaires et accessoires maison à prix tunisiens</p>
-            </div>
-        </div>
-        <div class="absolute inset-0 bg-black/50"></div>
-        <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?ixlib=rb-1.2.1&auto=format&fit=crop&w=1600&q=80"
-            alt="Boutique de décoration en ligne Tunisie - Paradis Déco" class="absolute inset-0 w-full h-full object-cover z-0">
-    </section>
+    @include('front-office.partials.page-header', [
+        'title' => 'À propos de ' . ($config->site_name ?: 'Paradis Déco'),
+        'intro' => 'Boutique de décoration d\'intérieur basée à M\'saken, Sousse : meubles, luminaires et accessoires maison, livrés partout en Tunisie.',
+        'crumbs' => [['name' => 'À propos', 'url' => route('about')]],
+    ])
 
     <!-- NOTRE HISTOIRE -->
     <section class="py-16 bg-white">
@@ -35,7 +27,7 @@
                         class="rounded-xl shadow-lg w-full h-auto object-cover min-h-[400px]">
                 </div>
                 <div class="md:w-1/2">
-                    <h2 class="text-3xl font-bold mb-6">Notre Histoire à M'saken</h2>
+                    <h2 class="mb-6 text-2xl font-semibold tracking-tight text-ink md:text-3xl">Notre histoire</h2>
                     <div class="prose max-w-none">
                         <p><strong>Paradis Déco</strong>, <strong>boutique en ligne de décoration</strong> basée à <strong>M'saken, Sousse</strong>, apporte une touche d'élégance aux foyers tunisiens depuis 2015. Notre plateforme e-commerce spécialisée dans la <strong>décoration intérieure</strong> propose des centaines de références soigneusement sélectionnées.</p>
 
@@ -49,23 +41,23 @@
     </section>
 
     <!-- NOS CATÉGORIES PHARES -->
-    <section class="py-16 bg-gray-50">
+    <section class="bg-cream py-16">
         <div class="container mx-auto px-6">
             <div class="text-center mb-12">
-                <h2 class="text-3xl font-bold">Nos Collections</h2>
+                <h2 class="text-2xl font-semibold tracking-tight text-ink md:text-3xl">Nos collections</h2>
                 <p class="text-gray-600 max-w-2xl mx-auto">Découvrez nos gammes de produits les plus appréciées</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                 @foreach($categories as $category)
-                <div class="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition duration-300">
+                <div class="overflow-hidden rounded-xl bg-white">
                     <img src="{{ $category->image_url }}"
                         alt="Catégorie {{ $category->name }}"
                         class="w-full h-64 object-cover">
                     <div class="p-6">
-                        <h3 class="text-xl font-bold mb-2">{{ $category->name }}</h3>
-                        <p class="text-gray-600 mb-4">{{ Str::limit($category->description ?? 'Découvrez notre collection ' . $category->name, 100) }}</p>
-                        <a href="{{ route('categorie.produits', $category->slug) }}" class="text-primary font-semibold">Voir la collection →</a>
+                        <h3 class="mb-2 text-lg font-semibold text-ink">{{ $category->name }}</h3>
+                        <p class="text-gray-600 mb-4">{{ Str::limit($category->short_description ?: 'Découvrez notre collection ' . $category->name, 100) }}</p>
+                        <a href="{{ route('categorie.produits', $category->slug) }}" class="font-semibold text-gold-dark hover:text-ink">Voir la collection →</a>
                     </div>
                 </div>
                 @endforeach
@@ -77,37 +69,25 @@
     <section class="py-16 bg-white">
         <div class="container mx-auto px-6">
             <div class="text-center mb-12">
-                <h2 class="text-3xl font-bold">Pourquoi Choisir Paradis Déco ?</h2>
+                <h2 class="text-2xl font-semibold tracking-tight text-ink md:text-3xl">Pourquoi choisir Paradis Déco ?</h2>
                 <p class="text-gray-600 max-w-2xl mx-auto">Les avantages de notre boutique en ligne à M'saken</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
                 <div class="text-center p-6">
-                    <div class="w-16 h-16 bg-primary-light rounded-full flex items-center justify-center mx-auto mb-4">
-                        <i class="fas fa-truck text-primary text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl font-bold mb-2">Livraison Rapide</h3>
+                    <h3 class="mb-2 text-lg font-semibold text-ink">Livraison rapide</h3>
                     <p class="text-gray-600">Livraison partout en Tunisie, paiement à la livraison</p>
                 </div>
                 <div class="text-center p-6">
-                    <div class="w-16 h-16 bg-primary-light rounded-full flex items-center justify-center mx-auto mb-4">
-                        <i class="fas fa-tag text-primary text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl font-bold mb-2">Prix Compétitifs</h3>
+                    <h3 class="mb-2 text-lg font-semibold text-ink">Prix compétitifs</h3>
                     <p class="text-gray-600">Des prix adaptés au marché local avec des promotions régulières</p>
                 </div>
                 <div class="text-center p-6">
-                    <div class="w-16 h-16 bg-primary-light rounded-full flex items-center justify-center mx-auto mb-4">
-                        <i class="fas fa-store text-primary text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl font-bold mb-2">Showroom à M'saken</h3>
+                    <h3 class="mb-2 text-lg font-semibold text-ink">Showroom à M'saken</h3>
                     <p class="text-gray-600">Venez découvrir nos produits en vrai avant d'acheter</p>
                 </div>
                 <div class="text-center p-6">
-                    <div class="w-16 h-16 bg-primary-light rounded-full flex items-center justify-center mx-auto mb-4">
-                        <i class="fas fa-headset text-primary text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl font-bold mb-2">Conseils Experts</h3>
+                    <h3 class="mb-2 text-lg font-semibold text-ink">Conseils personnalisés</h3>
                     <p class="text-gray-600">Notre équipe vous guide dans vos choix de décoration</p>
                 </div>
             </div>
@@ -115,11 +95,11 @@
     </section>
 
     <!-- GUIDE D'ACHAT -->
-    <section class="py-16 bg-gray-50">
+    <section class="bg-cream py-16">
         <div class="container mx-auto px-6">
             <div class="flex flex-col md:flex-row gap-12">
                 <div class="md:w-1/2">
-                    <h2 class="text-3xl font-bold mb-6">Conseils Déco par Paradis Déco</h2>
+                    <h2 class="mb-6 text-2xl font-semibold tracking-tight text-ink md:text-3xl">Nos conseils déco</h2>
                     <div class="prose max-w-none">
                         <p>Nos experts en décoration basés à M'saken partagent leurs conseils pour aménager votre intérieur :</p>
 
@@ -146,7 +126,7 @@
     <section class="py-16 bg-white">
         <div class="container mx-auto px-6">
             <div class="text-center mb-12">
-                <h2 class="text-3xl font-bold">Nos Clients Témoignent</h2>
+                <h2 class="text-2xl font-semibold tracking-tight text-ink md:text-3xl">Avis de nos clients</h2>
                 <p class="text-gray-600 max-w-2xl mx-auto">Ce que disent nos clients de la région de Sousse</p>
             </div>
 
@@ -154,7 +134,7 @@
                 @foreach($avis as $avi)
                 <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
                     <div class="flex items-center mb-4">
-                        <div class="text-yellow-400 mr-2">
+                        <div class="text-gold mr-2">
                             @for($i = 0; $i < 5; $i++)
                                 @if($i < $avi->rating)
                                     ★
@@ -183,7 +163,7 @@
     <!-- CTA BOUTIQUE -->
     <section class="py-16 bg-primary">
         <div class="container mx-auto px-6 text-center">
-            <h2 class="text-3xl font-bold mb-6">Prêt à Embellir Votre Intérieur ?</h2>
+            <h2 class="mb-6 text-2xl font-semibold tracking-tight text-ink md:text-3xl">Prêt à embellir votre intérieur ?</h2>
             <p class="text-xl mb-8 max-w-2xl mx-auto">Découvrez notre catalogue complet de meubles et accessoires déco sur notre boutique en ligne</p>
             <div class="flex flex-col sm:flex-row justify-center gap-4">
                 <a href="{{ route('allproduits') }}" class="bg-white text-primary font-bold py-3 px-8 rounded-lg hover:bg-gray-100 transition duration-300">Visiter la Boutique</a>

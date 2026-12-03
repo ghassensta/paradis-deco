@@ -87,10 +87,18 @@ class Product extends Model
      * URL d'un média : les valeurs déjà absolues (CDN, import) sont conservées,
      * les chemins relatifs passent par le disque public.
      */
+    /** Nom commercial (administration), jamais l'identifiant technique APP_NAME. */
+    public static function siteName(): string
+    {
+        $config = app()->bound('site.configuration') ? app('site.configuration') : null;
+
+        return $config?->site_name ?: 'Paradis Déco';
+    }
+
     /** Titre SEO : personnalisé si saisi, sinon fallback unique par produit. */
     public function getSeoTitleAttribute(): string
     {
-        return $this->meta_title ?: $this->name . ' | ' . config('app.name');
+        return $this->meta_title ?: $this->name . ' | ' . self::siteName();
     }
 
     public function getSeoDescriptionAttribute(): string

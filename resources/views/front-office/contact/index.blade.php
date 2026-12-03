@@ -1,16 +1,13 @@
 @extends('front-office.layouts.app')
 
 
-@section('description', 'Besoin d’aide ou d’informations ? Contactez Paradis Déco – votre boutique de décoration intérieure en Tunisie. Notre équipe répond à vos questions sur les meubles tunisiens, tapis Kairouan, luminaires et accessoires maison.')
+@section('description', 'Contactez Paradis Déco par téléphone, WhatsApp, e-mail ou formulaire : question sur un produit, une commande ou la livraison en Tunisie.')
 {{-- ===== TITRE ===== --}}
-@section('title', 'Contact | Paradis Déco - Boutique Déco Tunisie | Décoration Intérieure Tunisie')
+@section('title', 'Contact | Paradis Déco, boutique déco en Tunisie')
 
 {{-- ===== MÉTA ===== --}}
 @section('meta')
     {{-- SEO de base --}}
-    <meta name="keywords"
-          content="contact Paradis Déco, service client décoration Tunisie, questions boutique déco, meubles tunisiens, tapis Kairouan, luminaires Tunisie, accessoires maison Tunisie, boutique déco en ligne">
-    <meta name="author" content="Paradis Déco">
 
     {{-- Canonical & hreflang --}}
     <link rel="canonical" href="{{ url()->current() }}">
@@ -23,42 +20,43 @@
 @endsection
 
 @section('content')
-<!-- CONTACT -->
-<section class="py-16 bg-gray-50">
-    <div class="container mx-auto px-6">
-        <div class="text-center mb-12">
-            <h1 class="text-3xl font-bold">Contactez-Nous</h1>
-            <h2 class="text-gray-600 max-w-2xl mx-auto">Nous sommes à votre écoute pour toute question ou demande d'information.</h2>
-        </div>
+@include('front-office.partials.page-header', [
+    'title' => 'Contactez ' . ($config->site_name ?: 'Paradis Déco'),
+    'intro' => 'Une question sur un produit, une commande ou la livraison ? Écrivez-nous ou appelez-nous, nous vous répondons rapidement.',
+    'crumbs' => [['name' => 'Contact', 'url' => route('contact')]],
+])
+
+<section class="py-12 md:py-16">
+    <div class="container mx-auto px-5 sm:px-6">
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
             <!-- Formulaire de contact -->
-            <div class="bg-white p-8 rounded-xl shadow-md">
-                <h3 class="text-xl font-bold mb-6">Envoyez-nous un message</h3>
+            <div class="rounded-xl border border-black/5 bg-white p-6 md:p-8">
+                <h2 class="mb-6 text-xl font-semibold text-ink">Envoyez-nous un message</h2>
                 <form action="{{ route('contact.submit') }}" method="POST">
                     @csrf
                     <div class="mb-4">
-                        <label for="name" class="block text-gray-700 mb-2">Nom complet</label>
+                        <label for="name" class="mb-1.5 block text-sm font-medium text-gray-700">Nom complet</label>
                         <input type="text" id="name" name="name" required
-                            class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                            class="w-full rounded-lg border border-black/10 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-gold">
                     </div>
                     <div class="mb-4">
-                        <label for="email" class="block text-gray-700 mb-2">Email</label>
+                        <label for="email" class="mb-1.5 block text-sm font-medium text-gray-700">Email</label>
                         <input type="email" id="email" name="email" required
-                            class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                            class="w-full rounded-lg border border-black/10 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-gold">
                     </div>
                     <div class="mb-4">
-                        <label for="phone" class="block text-gray-700 mb-2">Téléphone</label>
+                        <label for="phone" class="mb-1.5 block text-sm font-medium text-gray-700">Téléphone</label>
                         <input type="tel" id="phone" name="phone"
-                            class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                            class="w-full rounded-lg border border-black/10 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-gold">
                     </div>
                     <div class="mb-4">
-                        <label for="message" class="block text-gray-700 mb-2">Message</label>
+                        <label for="message" class="mb-1.5 block text-sm font-medium text-gray-700">Message</label>
                         <textarea id="message" name="message" rows="5" required
-                            class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"></textarea>
+                            class="w-full rounded-lg border border-black/10 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-gold"></textarea>
                     </div>
                     <button type="submit"
-                        class="bg-gray-200/80 font-bold hover:bg-primary-dark px-6 py-3 rounded-lg transition w-full">
+                        class="w-full rounded-lg bg-gold px-6 py-3 font-semibold text-white shadow-sm transition-colors hover:bg-[#cba640]">
                         Envoyer le message
                     </button>
                 </form>
@@ -66,32 +64,28 @@
 
             <!-- Informations de contact -->
             <div>
-                <div class="bg-white p-8 rounded-xl shadow-md mb-6">
+                <div class="mb-6 rounded-xl bg-cream p-6 md:p-8">
                     <h3 class="text-xl font-bold mb-4">Nos coordonnées</h3>
                     <div class="space-y-4">
                         <div class="flex items-start">
-                            <i class="fas fa-map-marker-alt text-primary mt-1 mr-4"></i>
                             <div>
                                 <h4 class="font-semibold">Adresse</h4>
                                 <p class="text-gray-600">{{ $config->address ?? 'Msaken,Sousse,Tunisie' }}</p>
                             </div>
                         </div>
                         <div class="flex items-start">
-                            <i class="fas fa-phone-alt text-primary mt-1 mr-4"></i>
                             <div>
                                 <h4 class="font-semibold">Téléphone</h4>
                                 <p class="text-gray-600">{{ $config->support_phone }}</p>
                             </div>
                         </div>
                         <div class="flex items-start">
-                            <i class="fas fa-envelope text-primary mt-1 mr-4"></i>
                             <div>
                                 <h4 class="font-semibold">Email</h4>
                                 <p class="text-gray-600">{{ $config->support_email }}</p>
                             </div>
                         </div>
                         <div class="flex items-start">
-                            <i class="fas fa-clock text-primary mt-1 mr-4"></i>
                             <div>
                                 <h4 class="font-semibold">Horaires d'ouverture</h4>
                                 <p class="text-gray-600">{{ $config->working_hours ?: 'Voir la FAQ' }}</p>

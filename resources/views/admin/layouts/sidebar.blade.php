@@ -36,6 +36,22 @@
             </a>
         </li>
 
+        <!-- Analytique -->
+        <li class="menu-item {{ request()->routeIs('analytique.*') ? 'active' : '' }}">
+            <a href="{{ route('analytique.index') }}" class="menu-link">
+                <i class="menu-icon tf-icons ti ti-chart-bar"></i>
+                <div>Analytique</div>
+            </a>
+        </li>
+
+        <!-- Factures -->
+        <li class="menu-item {{ request()->routeIs('factures.*') ? 'active' : '' }}">
+            <a href="{{ route('factures.index') }}" class="menu-link">
+                <i class="menu-icon tf-icons ti ti-file-invoice"></i>
+                <div>Factures</div>
+            </a>
+        </li>
+
         <!-- Packs -->
         <li class="menu-item {{ request()->routeIs('categories.*') ? 'active' : '' }}">
             <a href="{{ route('categories.index') }}" class="menu-link">

@@ -14,8 +14,6 @@
 @section('title', 'Finaliser votre commande | Paradis Déco Tunisie')
 
 @section('meta')
-    <meta name="author" content="Paradis Déco">
-    <meta name="publisher" content="Paradis Déco">
     <link rel="canonical" href="{{ url()->current() }}">
     <link rel="alternate" href="{{ url()->current() }}" hreflang="fr-tn">
     <link rel="alternate" href="{{ url()->current() }}" hreflang="x-default">
@@ -94,7 +92,6 @@
                         </div>
 
                         <p class="flex items-center gap-2 text-sm text-green-700">
-                            <i class="fas fa-check-circle" aria-hidden="true"></i>
                             Paiement à la livraison : vous payez à la réception de votre commande.
                         </p>
 
@@ -115,7 +112,6 @@
                     </form>
 
                     <div id="orderConfirmation" class="hidden text-center py-8" role="status">
-                        <i class="fas fa-check-circle text-green-600 text-5xl mb-4" aria-hidden="true"></i>
                         <h2 class="text-2xl font-semibold text-gray-900 mb-2">Merci, votre commande est enregistrée</h2>
                         <p class="text-gray-600 mb-1">Référence : <strong id="orderReference"></strong></p>
                         <p class="text-gray-600 mb-6">Nous vous contacterons pour confirmer la livraison.</p>

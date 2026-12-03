@@ -5,14 +5,42 @@
 @section('title', $inspiration->meta_title ?? $inspiration->title . ' | Paradis Déco')
 
 @section('meta')
-    <meta name="author" content="Paradis Déco">
-    <meta name="publisher" content="Paradis Déco">
 
     <link rel="canonical" href="{{ url()->current() }}">
     <link rel="alternate" href="{{ url()->current() }}" hreflang="fr-tn">
     <link rel="alternate" href="{{ url()->current() }}" hreflang="x-default">
 
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    @php
+        $articleUrl = route('preview-inspiration', $inspiration->slug);
+        $siteName = $config->site_name ?: 'Paradis Déco';
+    @endphp
+    {{-- Article + fil d'Ariane : aident Google et les moteurs de réponse à
+         identifier un contenu éditorial daté, signé par la boutique. --}}
+    <script type="application/ld+json">
+    {!! json_encode(['@context' => 'https://schema.org', '@graph' => [
+        array_filter([
+            '@type' => 'Article',
+            'headline' => Str::limit($inspiration->title, 110, ''),
+            'description' => $inspiration->meta_description ?? $inspiration->resume,
+            'image' => $inspiration->image ? asset('storage/' . $inspiration->image) : null,
+            'datePublished' => optional($inspiration->created_at)->toIso8601String(),
+            'dateModified' => optional($inspiration->updated_at)->toIso8601String(),
+            'author' => ['@type' => 'Organization', 'name' => $siteName, 'url' => url('/')],
+            'publisher' => ['@type' => 'Organization', 'name' => $siteName],
+            'mainEntityOfPage' => $articleUrl,
+            'inLanguage' => 'fr-TN',
+        ]),
+        [
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Accueil', 'item' => route('welcome')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Inspirations', 'item' => route('allinspirations')],
+                ['@type' => 'ListItem', 'position' => 3, 'name' => $inspiration->title, 'item' => $articleUrl],
+            ],
+        ],
+    ]], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+    </script>
 @endsection
 @section('og_image', $inspiration->image ? asset('storage/' . $inspiration->image) : asset('images/default-og.jpg'))
 

@@ -54,7 +54,7 @@
             {{-- Collections : mêmes catégories que la navigation, liens crawlables. --}}
             @if ($navCategories->isNotEmpty())
                 <nav class="lg:col-span-3" aria-labelledby="footer-collections">
-                    <h2 id="footer-collections" class="mb-4 text-[11px] uppercase tracking-[0.2em] text-[#dfb54e]">Nos collections</h2>
+                    <h2 id="footer-collections" class="mb-4 text-sm font-semibold text-white">Nos collections</h2>
                     <ul class="space-y-2.5">
                         @foreach ($navCategories as $categorie)
                             <li>
@@ -69,7 +69,7 @@
 
             {{-- Navigation --}}
             <nav class="lg:col-span-2" aria-labelledby="footer-navigation">
-                <h2 id="footer-navigation" class="mb-4 text-[11px] uppercase tracking-[0.2em] text-[#dfb54e]">Navigation</h2>
+                <h2 id="footer-navigation" class="mb-4 text-sm font-semibold text-white">Navigation</h2>
                 <ul class="space-y-2.5">
                     @foreach ($navigation as $lien)
                         <li>
@@ -83,11 +83,10 @@
 
             {{-- Contact : uniquement ce qui est renseigné en administration. --}}
             <div class="lg:col-span-3">
-                <h2 class="mb-4 text-[11px] uppercase tracking-[0.2em] text-[#dfb54e]">Nous contacter</h2>
+                <h2 class="mb-4 text-sm font-semibold text-white">Nous contacter</h2>
                 <ul class="space-y-3 text-sm">
                     @if ($config->support_email)
                         <li class="flex items-start gap-3">
-                            <i class="fas fa-envelope mt-1 w-4 shrink-0 text-gray-500" aria-hidden="true"></i>
                             <a href="mailto:{{ $config->support_email }}" class="text-gray-400 transition-colors hover:text-white">
                                 {{ $config->support_email }}
                             </a>
@@ -95,7 +94,6 @@
                     @endif
                     @if ($config->support_phone)
                         <li class="flex items-start gap-3">
-                            <i class="fas fa-phone mt-1 w-4 shrink-0 text-gray-500" aria-hidden="true"></i>
                             <a href="tel:{{ preg_replace('/[^0-9+]/', '', $config->support_phone) }}" class="text-gray-400 transition-colors hover:text-white">
                                 {{ $config->support_phone }}
                             </a>
@@ -103,13 +101,11 @@
                     @endif
                     @if ($config->address)
                         <li class="flex items-start gap-3">
-                            <i class="fas fa-location-dot mt-1 w-4 shrink-0 text-gray-500" aria-hidden="true"></i>
                             <span class="text-gray-400">{{ $config->address }}</span>
                         </li>
                     @endif
                     @if ($config->working_hours)
                         <li class="flex items-start gap-3">
-                            <i class="fas fa-clock mt-1 w-4 shrink-0 text-gray-500" aria-hidden="true"></i>
                             <span class="text-gray-400">{{ $config->working_hours }}</span>
                         </li>
                     @endif
@@ -130,13 +126,12 @@
                 <a href="{{ route('mentions-legales') }}" class="text-xs text-gray-400 transition-colors hover:text-white">
                     Mentions légales
                 </a>
-                <a href="{{ route('sitemap') }}" class="text-xs text-gray-400 transition-colors hover:text-white">
+                <a href="{{ route('plan-du-site') }}" class="text-xs text-gray-400 transition-colors hover:text-white">
                     Plan du site
                 </a>
                 <a href="https://wisecode.tn" target="_blank" rel="noopener noreferrer"
                    class="inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-1 text-xs text-gray-400 transition-colors hover:border-[#dfb54e] hover:text-[#dfb54e]"
                    title="Site créé par wise-code">
-                    <i class="fas fa-rocket text-[10px]" aria-hidden="true"></i>
                     wise-code
                 </a>
             </div>

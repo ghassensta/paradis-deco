@@ -19,7 +19,7 @@
             <div class="mb-6 flex flex-wrap items-end justify-between gap-4 md:mb-8">
                 <div>
                     @isset($eyebrow)
-                        <p class="mb-1.5 text-[11px] uppercase tracking-[0.2em] text-[#dfb54e]">{{ $eyebrow }}</p>
+                        <p class="mb-1.5 text-xs text-[#dfb54e]">{{ $eyebrow }}</p>
                     @endisset
                     <h2 id="{{ $uid }}-title" class="text-2xl font-semibold tracking-tight text-gray-900 md:text-3xl">
                         {{ $title }}

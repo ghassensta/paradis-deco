@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1c1b19">
     <title>@yield('title', 'Paradis Déco | Boutique déco Tunisie')</title>
 
     <!-- Fonts / icône -->
@@ -11,7 +12,7 @@
     <link rel="dns-prefetch" href="//fonts.googleapis.com">
     <link rel="dns-prefetch" href="//fonts.gstatic.com">
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="dns-prefetch" href="//cdnjs.cloudflare.com">
@@ -35,7 +36,7 @@
         $siteName       = $config->site_name ?? 'Paradis Déco';
         $siteUrl        = config('app.url', url('/'));
         $siteDesc       = $config->meta_description ?? 'Boutique de décoration en ligne en Tunisie : lampes, objets déco et accessoires pour la maison. Livraison partout en Tunisie, paiement à la livraison.';
-        $defaultOgImage = asset('assets/img/cover-image-removebg-preview.png');
+        $defaultOgImage = $config->og_image ? asset('storage/' . $config->og_image) : asset('assets/img/cover-image-removebg-preview.png');
         $supportEmail   = $config->support_email;
         $supportPhone   = $config->support_phone;
         $addressText    = $config->address;
@@ -83,6 +84,9 @@
     <style>
         /* Les visiteurs qui limitent les animations ne subissent ni zoom
            d'image, ni transition, ni défilement animé. */
+        /* Panier fermé : son ombre débordait sur le bord droit de l'écran. */
+        #cartOffcanvas.translate-x-full { box-shadow: none; }
+
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: 0.01ms !important;
@@ -134,7 +138,7 @@
          voir front-office/partials/tracking.blade.php --}}
 </head>
 
-<body class="bg-gray-100 font-sans text-gray-800">
+<body class="bg-white font-sans text-gray-800 antialiased">
 <!-- Loading bar -->
 <div id="loadingBar"
      class="fixed top-0 left-0 w-full h-1 bg-[#dfb54e] transform scale-x-0 origin-left transition-transform duration-500 ease-in-out z-50 hidden">
@@ -197,13 +201,13 @@
 
         <ul class="mt-5 space-y-2 text-sm text-gray-600">
             @if ($config->city ?? null)
-                <li><i class="fa-solid fa-truck text-[#dfb54e] mr-2" aria-hidden="true"></i>Livraison depuis {{ $config->city }}</li>
+                <li>Livraison depuis {{ $config->city }}</li>
             @endif
             @if (($config->delivery_estimate_days ?? 0) > 0)
-                <li><i class="fa-solid fa-clock text-[#dfb54e] mr-2" aria-hidden="true"></i>Livraison estimée sous {{ $config->delivery_estimate_days }} jour(s)</li>
+                <li>Livraison estimée sous {{ $config->delivery_estimate_days }} jour(s)</li>
             @endif
             @if ($config->support_phone ?? null)
-                <li><i class="fa-solid fa-headset text-[#dfb54e] mr-2" aria-hidden="true"></i>Assistance : {{ $config->support_phone }}</li>
+                <li>Assistance : {{ $config->support_phone }}</li>
             @endif
         </ul>
 
@@ -221,6 +225,16 @@
 @include('front-office.layouts.header')
 @yield('content')
 @include('front-office.layouts.footer')
+
+{{-- Conseil WhatsApp : canal de contact privilégié des clients tunisiens. --}}
+@if ($config->whatsapp_number ?? null)
+    <a href="https://wa.me/{{ preg_replace('/\D/', '', $config->whatsapp_number) }}?text={{ rawurlencode('Bonjour ' . ($config->site_name ?? '') . ', j\'ai une question') }}"
+       target="_blank" rel="noopener noreferrer"
+       class="wa-float fixed bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#25D366]"
+       aria-label="Nous écrire sur WhatsApp">
+        <i class="fab fa-whatsapp text-[28px]" aria-hidden="true"></i>
+    </a>
+@endif
 
 @yield('js')
 

@@ -6,7 +6,7 @@
 @endphp
 
 @section('title', 'FAQ ' . $siteName . ' : commande, livraison et paiement en Tunisie')
-@section('description', 'Réponses aux questions fréquentes sur ' . $siteName . ' : comment commander, frais et délais de livraison partout en Tunisie, paiement à la livraison, produits et contact.')
+@section('description', 'FAQ ' . $siteName . ' : commander sans compte, frais et délais de livraison en Tunisie, paiement à la livraison et contact.')
 
 @section('meta')
     <link rel="canonical" href="{{ url()->current() }}">
@@ -24,43 +24,27 @@
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
     </script>
 
-    <script type="application/ld+json">
-    {!! json_encode([
-        '@context' => 'https://schema.org',
-        '@type' => 'BreadcrumbList',
-        'itemListElement' => [
-            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Accueil', 'item' => route('welcome')],
-            ['@type' => 'ListItem', 'position' => 2, 'name' => 'FAQ', 'item' => route('faq')],
-        ],
-    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
-    </script>
 @endsection
 
 @section('content')
-    <div class="bg-gray-100 py-3">
-        <div class="max-w-5xl mx-auto px-4">
-            <nav class="flex text-sm" aria-label="Fil d'Ariane">
-                <ol class="flex flex-wrap items-center gap-x-2">
-                    <li><a href="{{ route('welcome') }}" class="text-gray-500 hover:text-yellow-600">Accueil</a></li>
-                    <li class="text-gray-400" aria-hidden="true">/</li>
-                    <li><span class="text-yellow-600 font-medium" aria-current="page">FAQ</span></li>
-                </ol>
-            </nav>
-        </div>
-    </div>
+    @php
+        $faqNav = '<nav class="mt-6 flex flex-wrap gap-2" aria-label="Rubriques de la FAQ">';
+        foreach ($groups as $group) {
+            $faqNav .= '<a href="#' . e($group['id']) . '" class="rounded-lg border border-black/10 bg-white px-4 py-2 text-[13px] font-medium text-ink transition-colors hover:border-gold hover:text-gold-dark">' . e($group['title']) . '</a>';
+        }
+        $faqNav .= '</nav>';
+    @endphp
+    @include('front-office.partials.page-header', [
+        'title' => 'Questions fréquentes',
+        'intro' => 'Commande sans compte, livraison partout en Tunisie et paiement à la livraison : tout ce qu\'il faut savoir pour commander chez ' . $siteName . '.',
+        'crumbs' => [['name' => 'FAQ', 'url' => route('faq')]],
+        'extra' => $faqNav,
+    ])
 
-    <main class="max-w-5xl mx-auto px-4 py-10">
-        <header class="mb-8">
-            <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-3">Questions fréquentes</h1>
-            <p class="text-gray-600 max-w-3xl">
-                Tout ce qu'il faut savoir pour commander chez {{ $siteName }} : commande sans compte,
-                livraison partout en Tunisie et paiement à la livraison.
-            </p>
-
-            <nav class="mt-6 flex flex-wrap gap-2" aria-label="Rubriques de la FAQ">
-                @foreach ($groups as $group)
+    <main class="container mx-auto max-w-4xl px-5 py-10 sm:px-6 md:py-14">
+        @foreach ($groups as $group)
                     <a href="#{{ $group['id'] }}"
-                       class="rounded-full border border-gray-300 bg-white px-4 py-1.5 text-sm text-gray-700 hover:border-yellow-600 hover:text-yellow-700">
+                       class="rounded-full border border-gray-300 bg-white px-4 py-1.5 text-sm text-gray-700 hover:border-gold hover:text-ink">
                         {{ $group['title'] }}
                     </a>
                 @endforeach
@@ -68,13 +52,13 @@
         </header>
 
         @foreach ($groups as $group)
-            <section id="{{ $group['id'] }}" class="mb-8 scroll-mt-24 bg-white rounded-xl shadow-sm p-6"
+            <section id="{{ $group['id'] }}" class="mb-10 scroll-mt-28"
                      aria-labelledby="{{ $group['id'] }}-title">
-                <h2 id="{{ $group['id'] }}-title" class="text-xl md:text-2xl font-bold text-gray-900 mb-2">
+                <h2 id="{{ $group['id'] }}-title" class="mb-2 text-xl font-semibold text-ink md:text-2xl">
                     {{ $group['title'] }}
                 </h2>
 
-                <div class="divide-y divide-gray-100">
+                <div class="divide-y divide-black/10 border-y border-black/10">
                     @foreach ($group['items'] as $item)
                         {{-- details/summary : lisible sans JavaScript, par les moteurs comme par les IA. --}}
                         <details class="group py-4">
