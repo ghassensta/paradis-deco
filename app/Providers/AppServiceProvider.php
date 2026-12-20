@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\URL;
 use App\Models\Category;
 use App\Models\Configuration;
 
@@ -21,6 +22,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Liens et canonical toujours sur APP_URL, meme si la requete arrive par /public/...
+        if ($this->app->environment('production')) {
+            URL::forceRootUrl(config('app.url'));
+            URL::forceScheme('https');
+        }
+
         // Le composer s'applique à toutes les vues, partials compris : sans
         // mémorisation, la configuration serait relue à chaque rendu.
         //

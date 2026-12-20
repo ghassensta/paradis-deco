@@ -138,3 +138,6 @@ Route::prefix('admin/paradis-deco')->group(function () {
 
     });
 });
+
+// Ancienne URL du panier (404 Search Console)
+Route::redirect('/panier', '/checkout', 301);
